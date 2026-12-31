@@ -6,10 +6,21 @@
     <title>roro. — Games &amp; Rules</title>
     <meta
       name="description"
-      content="Interactive card game rules and playable tabletop games by roro. Start with Scoundrel."
+      content="Interactive card game rules and tabletop scorekeepers."
     />
+
+    <!-- Favicon & App Icons (Android, iOS, Desktop PWA) -->
+    <link rel="icon" type="image/svg+xml" href="/games/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/games/icon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/games/apple-touch-icon.png" />
+    <link rel="manifest" href="/games/manifest.json" />
     <meta name="theme-color" content="#090d16" />
     <meta name="color-scheme" content="dark light" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="roro. Games" />
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -17,7 +28,7 @@
       rel="stylesheet"
     />
     <script>
-      // Sync theme with financial-dashboard localStorage key before first paint
+      // Sync theme with roro_theme before first paint
       ;(function () {
         try {
           var t = localStorage.getItem('roro_theme')
@@ -48,6 +59,12 @@
           )
         }
       })(window.location)
+      // Register minimal service worker for Android & Desktop install prompt
+      if ('serviceWorker' in navigator && location.protocol === 'https:') {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('/games/sw.js', { scope: '/games/' }).catch(function () {})
+        })
+      }
     </script>
   </head>
   <body>
