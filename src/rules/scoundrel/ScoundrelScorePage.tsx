@@ -5,22 +5,26 @@ import {
   ArrowRightIcon,
   BookOpenIcon,
   PlayIcon,
+  PlusIcon,
   RotateIcon,
   ShieldIcon,
   SkipIcon,
   TrashIcon,
+  XIcon,
 } from '../../components/Icons'
 import { GameModeTabs } from '../../components/GameModeTabs'
 import { rankLabel } from '../../components/PlayingCard'
 import {
   DEFAULT_TRACKER,
+  MultiTrackerStore,
   ScoreRun,
   TrackerState,
   appendScoreRun,
+  createPlayer,
   loadHistory,
-  loadTracker,
+  loadPlayersStore,
   saveHistory,
-  saveTracker,
+  savePlayersStore,
 } from './scoreStore'
 
 const WEAPON_VALUES = [2, 3, 4, 5, 6, 7, 8, 9, 10]
@@ -40,8 +44,13 @@ function formatRunDate(iso: string): string {
 }
 
 export function ScoundrelScorePage() {
-  const [tracker, setTracker] = useState<TrackerState>(() => loadTracker())
+  const [store, setStore] = useState<MultiTrackerStore>(() => loadPlayersStore())
   const [history, setHistory] = useState<ScoreRun[]>(() => loadHistory())
+  const [newPlayerName, setNewPlayerName] = useState('')
+  const [editingPlayerId, setEditingPlayerId] = useState<string | null>(null)
+  const [editingName, setEditingName] = useState('')
+  const [historyFilter, setHistoryFilter] = useState<string>('all')
+
   const [combatRank, setCombatRank] = useState<number>(8)
   const [potionRank, setPotionRank] = useState<number>(5)
   const [endMode, setEndMode] = useState<'win' | 'loss'>('win')
@@ -53,8 +62,72 @@ export function ScoundrelScorePage() {
   const [confirmClear, setConfirmClear] = useState(false)
 
   useEffect(() => {
-    saveTracker(tracker)
-  }, [tracker])
+    savePlayersStore(store)
+  }, [store])
+
+  const activePlayer =
+    store.players.find((p) => p.id === store.activePlayerId) ?? store.players[0]
+  const tracker = activePlayer.tracker
+
+  const updateActiveTracker = (updater: (prev: TrackerState) => TrackerState) => {
+    setStore((prev) => ({
+      ...prev,
+      players: prev.players.map((p) =>
+        p.id === activePlayer.id ? { ...p, tracker: updater(p.tracker) } : p
+      ),
+    }))
+  }
+
+  const selectPlayer = (id: string) => {
+    setStore((prev) => ({ ...prev, activePlayerId: id }))
+    const found = store.players.find((p) => p.id === id)
+    if (found) setFeedback(`Switched to ${found.name}`)
+  }
+
+  const addPlayer = () => {
+    const trimmed = newPlayerName.trim()
+    const nextName = trimmed || `Player ${store.players.length + 1}`
+    const player = createPlayer(nextName)
+    setStore((prev) => ({
+      players: [...prev.players, player],
+      activePlayerId: player.id,
+    }))
+    setNewPlayerName('')
+    setFeedback(`Added ${player.name} at 20 HP`)
+  }
+
+  const startRename = (id: string, name: string) => {
+    setEditingPlayerId(id)
+    setEditingName(name)
+  }
+
+  const commitRename = () => {
+    if (!editingPlayerId) return
+    const nextName = editingName.trim()
+    if (nextName) {
+      setStore((prev) => ({
+        ...prev,
+        players: prev.players.map((p) =>
+          p.id === editingPlayerId ? { ...p, name: nextName } : p
+        ),
+      }))
+    }
+    setEditingPlayerId(null)
+    setEditingName('')
+  }
+
+  const removePlayer = (id: string) => {
+    if (store.players.length <= 1) return
+    const target = store.players.find((p) => p.id === id)
+    setStore((prev) => {
+      const remaining = prev.players.filter((p) => p.id !== id)
+      const nextActive =
+        prev.activePlayerId === id ? remaining[0].id : prev.activePlayerId
+      return { players: remaining, activePlayerId: nextActive }
+    })
+    if (historyFilter === id) setHistoryFilter('all')
+    if (target) setFeedback(`Removed ${target.name}`)
+  }
 
   const weaponEligible =
     tracker.weaponValue !== null &&
@@ -65,12 +138,8 @@ export function ScoundrelScorePage() {
 
   const hpPct = Math.max(0, Math.min(1, tracker.hp / tracker.maxHp))
 
-  const flash = (msg: string) => {
-    setFeedback(msg)
-  }
-
   const adjustHp = (delta: number) => {
-    setTracker((prev) => ({
+    updateActiveTracker((prev) => ({
       ...prev,
       hp: Math.max(0, Math.min(prev.maxHp, prev.hp + delta)),
     }))
@@ -79,70 +148,82 @@ export function ScoundrelScorePage() {
   const applyMonster = (useWeapon: boolean) => {
     if (useWeapon && weaponEligible && tracker.weaponValue !== null) {
       const dmg = damageWithWeapon
-      setTracker((prev) => ({
+      updateActiveTracker((prev) => ({
         ...prev,
         hp: Math.max(0, prev.hp - dmg),
         lastSlainValue: combatRank,
       }))
-      flash(
-        `Slew ${rankLabel(combatRank)} with ${tracker.weaponValue}♦ (−${dmg} HP). Next weapon hit must be under ${combatRank}`
+      setFeedback(
+        `${activePlayer.name}: slew ${rankLabel(combatRank)} with ${tracker.weaponValue}♦ (−${dmg} HP). Next weapon hit must be under ${combatRank}`
       )
     } else {
-      setTracker((prev) => ({
+      updateActiveTracker((prev) => ({
         ...prev,
         hp: Math.max(0, prev.hp - combatRank),
       }))
-      flash(`Fought ${rankLabel(combatRank)} barehanded (−${combatRank} HP)`)
+      setFeedback(
+        `${activePlayer.name}: fought ${rankLabel(combatRank)} barehanded (−${combatRank} HP)`
+      )
     }
   }
 
   const applyPotion = () => {
     if (tracker.potionUsedThisRoom) {
-      flash(`Potion ${potionRank}♥ discarded — already used one this room`)
+      setFeedback(`${activePlayer.name}: ${potionRank}♥ discarded — already used one this room`)
       return
     }
     const gained = Math.min(potionRank, tracker.maxHp - tracker.hp)
-    setTracker((prev) => ({
+    updateActiveTracker((prev) => ({
       ...prev,
       hp: Math.min(prev.maxHp, prev.hp + potionRank),
       potionUsedThisRoom: true,
     }))
-    flash(
+    setFeedback(
       gained < potionRank
-        ? `Drank ${potionRank}♥ (+${gained} HP, capped at 20)`
-        : `Drank ${potionRank}♥ (+${gained} HP)`
+        ? `${activePlayer.name}: drank ${potionRank}♥ (+${gained} HP, capped at 20)`
+        : `${activePlayer.name}: drank ${potionRank}♥ (+${gained} HP)`
     )
   }
 
   const nextRoom = () => {
-    setTracker((prev) => ({
+    updateActiveTracker((prev) => ({
       ...prev,
       room: prev.room + 1,
       potionUsedThisRoom: false,
       avoidedLastRoom: prev.avoidedThisRoom,
       avoidedThisRoom: false,
     }))
-    flash(`Moved to Room ${tracker.room + 1}`)
+    setFeedback(`${activePlayer.name}: moved to Room ${tracker.room + 1}`)
   }
 
   const avoidRoom = () => {
     if (tracker.avoidedLastRoom) {
-      flash('Cannot avoid two rooms in a row')
+      setFeedback(`${activePlayer.name}: cannot avoid two rooms in a row`)
       return
     }
-    setTracker((prev) => ({
+    updateActiveTracker((prev) => ({
       ...prev,
       room: prev.room + 1,
       potionUsedThisRoom: false,
       avoidedLastRoom: true,
       avoidedThisRoom: false,
     }))
-    flash(`Avoided Room ${tracker.room} — entered Room ${tracker.room + 1} (cannot avoid next)`)
+    setFeedback(
+      `${activePlayer.name}: avoided Room ${tracker.room} — entered Room ${tracker.room + 1} (cannot avoid next)`
+    )
   }
 
   const resetTracker = () => {
-    setTracker({ ...DEFAULT_TRACKER })
-    setFeedback('Started fresh run at 20 HP')
+    updateActiveTracker(() => ({ ...DEFAULT_TRACKER }))
+    setFeedback(`${activePlayer.name}: reset to 20 HP, Room 1`)
+  }
+
+  const resetAllPlayers = () => {
+    setStore((prev) => ({
+      ...prev,
+      players: prev.players.map((p) => ({ ...p, tracker: { ...DEFAULT_TRACKER } })),
+    }))
+    setFeedback('Reset all players to 20 HP, Room 1')
   }
 
   const computedScore =
@@ -158,13 +239,15 @@ export function ScoundrelScorePage() {
       score: computedScore,
       rooms: tracker.room,
       source: 'table',
+      playerId: activePlayer.id,
+      playerName: activePlayer.name,
       note: note.trim() || undefined,
     })
     setHistory(next)
     setNote('')
     setRemainingSum(0)
     setFinalPotionBonus(false)
-    flash(`Saved ${endMode === 'win' ? 'win' : 'loss'} (${computedScore}) to history`)
+    setFeedback(`Saved ${activePlayer.name}'s ${endMode} (${computedScore})`)
   }
 
   const deleteRun = (id: string) => {
@@ -179,11 +262,30 @@ export function ScoundrelScorePage() {
     setConfirmClear(false)
   }
 
-  const wins = history.filter((r) => r.outcome === 'win').length
-  const best = history.length ? Math.max(...history.map((r) => r.score)) : null
-  const avg = history.length
-    ? Math.round(history.reduce((s, r) => s + r.score, 0) / history.length)
+  const filteredHistory =
+    historyFilter === 'all'
+      ? history
+      : history.filter((r) => r.playerId === historyFilter)
+
+  const wins = filteredHistory.filter((r) => r.outcome === 'win').length
+  const best = filteredHistory.length
+    ? Math.max(...filteredHistory.map((r) => r.score))
     : null
+  const avg = filteredHistory.length
+    ? Math.round(
+        filteredHistory.reduce((s, r) => s + r.score, 0) / filteredHistory.length
+      )
+    : null
+
+  // Per-player leaderboard from saved history
+  const leaderboard = store.players
+    .map((p) => {
+      const runs = history.filter((r) => r.playerId === p.id)
+      const pBest = runs.length ? Math.max(...runs.map((r) => r.score)) : null
+      const pWins = runs.filter((r) => r.outcome === 'win').length
+      return { player: p, count: runs.length, wins: pWins, best: pBest }
+    })
+    .sort((a, b) => (b.best ?? -9999) - (a.best ?? -9999))
 
   return (
     <main className="container page-main enter">
@@ -197,23 +299,175 @@ export function ScoundrelScorePage() {
 
       <div className="page-header-block">
         <p className="mono text-muted" style={{ fontSize: 12, margin: '0 0 8px' }}>
-          Tabletop companion — saved locally in this browser
+          Multi-player tabletop tracker — saved locally in this browser
         </p>
         <h1 className="page-title">Scoundrel scorekeeper</h1>
         <p className="page-sub">
-          Track health, weapon durability, room actions, and final scores while playing
-          with a real deck of cards.
+          Add everyone at the table so each player gets their own health, weapon, room,
+          and score history.
         </p>
       </div>
 
-      {/* Main tracker grid */}
+      {/* Player switcher strip */}
+      <section className="players-bar surface-card" aria-label="Players">
+        <div className="players-chips">
+          {store.players.map((p) => {
+            const isActive = p.id === activePlayer.id
+            const isEditing = editingPlayerId === p.id
+            return (
+              <div
+                key={p.id}
+                className={`player-chip ${isActive ? 'player-chip-active' : ''}`}
+              >
+                {isEditing ? (
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault()
+                      commitRename()
+                    }}
+                    className="row"
+                    style={{ gap: 4 }}
+                  >
+                    <input
+                      type="text"
+                      value={editingName}
+                      maxLength={18}
+                      autoFocus
+                      className="player-rename-input"
+                      onChange={(e) => setEditingName(e.target.value)}
+                      onBlur={commitRename}
+                    />
+                  </form>
+                ) : (
+                  <button
+                    type="button"
+                    className="player-chip-btn"
+                    onClick={() => selectPlayer(p.id)}
+                    onDoubleClick={() => startRename(p.id, p.name)}
+                    title="Click to switch, double-click to rename"
+                  >
+                    <span className="player-chip-name">{p.name}</span>
+                    <span className="mono player-chip-meta">
+                      {p.tracker.hp} HP
+                      {p.tracker.weaponValue !== null ? ` · ${p.tracker.weaponValue}♦` : ''}
+                    </span>
+                  </button>
+                )}
+                {store.players.length > 1 && !isEditing && (
+                  <button
+                    type="button"
+                    className="player-chip-remove"
+                    aria-label={`Remove ${p.name}`}
+                    onClick={() => removePlayer(p.id)}
+                  >
+                    <XIcon size={12} />
+                  </button>
+                )}
+              </div>
+            )
+          })}
+        </div>
+
+        <form
+          className="add-player-form"
+          onSubmit={(e) => {
+            e.preventDefault()
+            addPlayer()
+          }}
+        >
+          <input
+            type="text"
+            placeholder="Add player name"
+            value={newPlayerName}
+            maxLength={18}
+            className="text-input"
+            style={{ height: 34, minWidth: 150, maxWidth: 200 }}
+            onChange={(e) => setNewPlayerName(e.target.value)}
+          />
+          <button type="submit" className="btn btn-sm">
+            <PlusIcon size={14} />
+            Add player
+          </button>
+          {store.players.length > 1 && (
+            <button
+              type="button"
+              className="btn btn-sm"
+              onClick={resetAllPlayers}
+              title="Reset every player back to 20 HP and Room 1"
+            >
+              Reset all
+            </button>
+          )}
+        </form>
+      </section>
+
+      {/* Side-by-side live overview when 2+ players */}
+      {store.players.length > 1 && (
+        <section className="players-overview" aria-label="All players live status">
+          {leaderboard.map(({ player: p, best: pBest, wins: pWins, count }) => {
+            const isActive = p.id === activePlayer.id
+            const pct = Math.max(0, Math.min(1, p.tracker.hp / p.tracker.maxHp))
+            return (
+              <button
+                key={p.id}
+                type="button"
+                className={`surface-card player-overview-card ${
+                  isActive ? 'player-overview-active' : ''
+                }`}
+                onClick={() => selectPlayer(p.id)}
+              >
+                <div className="row" style={{ justifyContent: 'space-between', width: '100%' }}>
+                  <span style={{ fontWeight: 500, fontSize: 14 }}>{p.name}</span>
+                  <span className="mono" style={{ fontSize: 13 }}>
+                    <span className={p.tracker.hp <= 6 ? 'text-neg' : ''}>
+                      {p.tracker.hp}
+                    </span>
+                    <span className="text-muted">/20</span>
+                  </span>
+                </div>
+                <div className="hp-track" style={{ height: 5 }}>
+                  <div
+                    className={`hp-fill ${p.tracker.hp <= 6 ? 'hp-fill-low' : ''}`}
+                    style={{ transform: `scaleX(${pct})` }}
+                  />
+                </div>
+                <div
+                  className="row mono text-muted"
+                  style={{ justifyContent: 'space-between', width: '100%', fontSize: 11 }}
+                >
+                  <span>
+                    R{p.tracker.room}
+                    {p.tracker.weaponValue !== null ? ` · ${p.tracker.weaponValue}♦` : ''}
+                    {p.tracker.lastSlainValue !== null
+                      ? ` (<${p.tracker.lastSlainValue})`
+                      : ''}
+                  </span>
+                  <span>
+                    {count > 0 ? `Best ${pBest} · ${pWins}W` : 'No runs'}
+                  </span>
+                </div>
+              </button>
+            )
+          })}
+        </section>
+      )}
+
+      {/* Main tracker grid for active player */}
       <section className="score-layout">
-        {/* Left column: Health + Combat + Potion */}
         <div className="stack-md">
           <div className="surface-card tracker-card">
             <div className="tracker-hp-head">
               <div>
-                <span className="hud-label">Health</span>
+                <div className="row" style={{ gap: 8 }}>
+                  <span className="hud-label">{activePlayer.name} — Health</span>
+                  <button
+                    type="button"
+                    className="link-inline"
+                    onClick={() => startRename(activePlayer.id, activePlayer.name)}
+                  >
+                    Rename
+                  </button>
+                </div>
                 <div className="tracker-hp-num">
                   <span className={tracker.hp <= 6 ? 'text-neg' : undefined}>
                     {tracker.hp}
@@ -295,7 +549,6 @@ export function ScoundrelScorePage() {
             )}
           </div>
 
-          {/* Resolve card against physical deck */}
           <div className="score-subgrid">
             <div className="surface-card lab-card">
               <div className="row" style={{ justifyContent: 'space-between' }}>
@@ -344,7 +597,9 @@ export function ScoundrelScorePage() {
               <div className="row" style={{ justifyContent: 'space-between' }}>
                 <h2 className="suit-card-title">Health potion (♥)</h2>
                 <span className="mono text-muted" style={{ fontSize: 12 }}>
-                  {tracker.potionUsedThisRoom ? 'Used this room' : `+${Math.min(potionRank, tracker.maxHp - tracker.hp)} HP`}
+                  {tracker.potionUsedThisRoom
+                    ? 'Used this room'
+                    : `+${Math.min(potionRank, tracker.maxHp - tracker.hp)} HP`}
                 </span>
               </div>
               <div className="rank-grid">
@@ -373,7 +628,6 @@ export function ScoundrelScorePage() {
             </div>
           </div>
 
-          {/* Weapon selector */}
           <div className="surface-card lab-card">
             <div className="row" style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
               <h2 className="suit-card-title">Equipped weapon (♦)</h2>
@@ -390,7 +644,7 @@ export function ScoundrelScorePage() {
                 type="button"
                 className={`rank-btn ${tracker.weaponValue === null ? 'rank-btn-active' : ''}`}
                 onClick={() =>
-                  setTracker((prev) => ({
+                  updateActiveTracker((prev) => ({
                     ...prev,
                     weaponValue: null,
                     lastSlainValue: null,
@@ -405,7 +659,7 @@ export function ScoundrelScorePage() {
                   type="button"
                   className={`rank-btn ${tracker.weaponValue === v ? 'rank-btn-active' : ''}`}
                   onClick={() =>
-                    setTracker((prev) => ({
+                    updateActiveTracker((prev) => ({
                       ...prev,
                       weaponValue: v,
                       lastSlainValue: null,
@@ -419,11 +673,10 @@ export function ScoundrelScorePage() {
           </div>
         </div>
 
-        {/* Right column: Log final score & cross-links */}
         <div className="stack-md">
           <div className="surface-card lab-card">
             <div className="row" style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
-              <h2 className="suit-card-title">Log final score</h2>
+              <h2 className="suit-card-title">Log {activePlayer.name}&apos;s score</h2>
               <div className="segmented">
                 <button
                   type="button"
@@ -497,7 +750,9 @@ export function ScoundrelScorePage() {
                     max={208}
                     value={remainingSum}
                     className="num-input mono"
-                    onChange={(e) => setRemainingSum(Math.max(0, Number(e.target.value) || 0))}
+                    onChange={(e) =>
+                      setRemainingSum(Math.max(0, Number(e.target.value) || 0))
+                    }
                   />
                 </div>
                 <span className="text-muted" style={{ fontSize: 12 }}>
@@ -536,7 +791,7 @@ export function ScoundrelScorePage() {
 
             <div className="score-result">
               <span style={{ fontSize: 14, color: 'var(--text-secondary)' }}>
-                Final score
+                {activePlayer.name}&apos;s final score
               </span>
               <span className={`score-num ${endMode === 'win' ? 'text-pos' : 'text-neg'}`}>
                 {computedScore}
@@ -544,7 +799,7 @@ export function ScoundrelScorePage() {
             </div>
 
             <button type="button" className="btn btn-primary btn-lg" onClick={handleSaveRun}>
-              Save run to history
+              Save run for {activePlayer.name}
             </button>
           </div>
 
@@ -570,20 +825,45 @@ export function ScoundrelScorePage() {
         </div>
       </section>
 
-      {/* Run history & stats */}
+      {/* Run history & filter */}
       <section className="rule-section">
         <div className="section-head section-head-row">
           <div>
             <h2 className="section-title">Run history</h2>
             <p className="section-desc">
-              Scores from both physical games and the live room sandbox are stored here.
+              Filter by player to compare everyone&apos;s runs, wins, and best scores.
             </p>
           </div>
-          {history.length > 0 && (
-            <div className="row">
-              {confirmClear ? (
+          <div className="row" style={{ flexWrap: 'wrap' }}>
+            {store.players.length > 1 && (
+              <div className="segmented" role="tablist" aria-label="Filter history">
+                <button
+                  type="button"
+                  className={`seg-btn ${historyFilter === 'all' ? 'seg-btn-active' : ''}`}
+                  onClick={() => setHistoryFilter('all')}
+                >
+                  All
+                </button>
+                {store.players.map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    className={`seg-btn ${historyFilter === p.id ? 'seg-btn-active' : ''}`}
+                    onClick={() => setHistoryFilter(p.id)}
+                  >
+                    {p.name}
+                  </button>
+                ))}
+              </div>
+            )}
+            {history.length > 0 &&
+              (confirmClear ? (
                 <>
-                  <button type="button" className="btn btn-sm" onClick={() => setConfirmClear(false)}>
+                  <button
+                    type="button"
+                    className="btn btn-sm"
+                    onClick={() => setConfirmClear(false)}
+                  >
                     Cancel
                   </button>
                   <button
@@ -596,19 +876,22 @@ export function ScoundrelScorePage() {
                   </button>
                 </>
               ) : (
-                <button type="button" className="btn btn-sm" onClick={() => setConfirmClear(true)}>
+                <button
+                  type="button"
+                  className="btn btn-sm"
+                  onClick={() => setConfirmClear(true)}
+                >
                   <TrashIcon size={14} />
-                  Clear history
+                  Clear
                 </button>
-              )}
-            </div>
-          )}
+              ))}
+          </div>
         </div>
 
         <div className="history-stats">
           <div className="surface-card history-stat-card">
             <span className="hud-label">Runs</span>
-            <span className="score-num">{history.length}</span>
+            <span className="score-num">{filteredHistory.length}</span>
           </div>
           <div className="surface-card history-stat-card">
             <span className="hud-label">Wins</span>
@@ -626,14 +909,17 @@ export function ScoundrelScorePage() {
           </div>
         </div>
 
-        {history.length === 0 ? (
+        {filteredHistory.length === 0 ? (
           <div className="surface-card" style={{ padding: 24, marginTop: 16 }}>
             <span className="text-muted" style={{ fontSize: 14 }}>
-              No saved runs yet. Finish a game above or in the{' '}
-              <Link to="/rules/scoundrel#sandbox" style={{ color: 'var(--accent)', textDecoration: 'underline' }}>
+              No saved runs yet for this filter. Log a game above or in the{' '}
+              <Link
+                to="/rules/scoundrel#sandbox"
+                style={{ color: 'var(--accent)', textDecoration: 'underline' }}
+              >
                 live room sandbox
-              </Link>{' '}
-              to log your first score.
+              </Link>
+              .
             </span>
           </div>
         ) : (
@@ -641,6 +927,7 @@ export function ScoundrelScorePage() {
             <table className="history-table">
               <thead>
                 <tr>
+                  <th>Player</th>
                   <th>Date</th>
                   <th>Outcome</th>
                   <th>Source</th>
@@ -651,8 +938,9 @@ export function ScoundrelScorePage() {
                 </tr>
               </thead>
               <tbody>
-                {history.map((run) => (
+                {filteredHistory.map((run) => (
                   <tr key={run.id}>
+                    <td style={{ fontWeight: 500 }}>{run.playerName}</td>
                     <td className="mono text-muted">{formatRunDate(run.date)}</td>
                     <td>
                       <span
