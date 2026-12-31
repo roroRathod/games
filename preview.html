@@ -1,0 +1,991 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>roro. — Games &amp; Interactive Rules</title>
+  <meta name="theme-color" content="#090d16" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('roro_theme');
+        var r = document.documentElement;
+        if (t === 'light') { r.classList.remove('dark'); r.classList.add('light'); }
+        else { r.classList.add('dark'); r.classList.remove('light'); }
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      --bg-main: #f7f5ef;
+      --bg-elevated: #fdfcf9;
+      --card-main: #ffffff;
+      --card-hover: #fbfaf6;
+      --bg-muted: #ede9df;
+      --border-main: #e5e1d8;
+      --border-strong: #d3cdc0;
+      --text-primary: #191716;
+      --text-secondary: #44403c;
+      --text-muted: #6e6760;
+      --accent: #1b4313;
+      --accent-ink: #ffffff;
+      --accent-soft: rgba(27, 67, 19, 0.08);
+      --accent-border: rgba(27, 67, 19, 0.34);
+      --positive: #15803d;
+      --positive-soft: rgba(21, 128, 61, 0.09);
+      --negative: #be123c;
+      --negative-soft: rgba(190, 18, 60, 0.09);
+      --header-bg: rgba(247, 245, 239, 0.84);
+      --card-shadow: 0 1px 2px rgba(25, 23, 22, 0.05);
+      --card-shadow-hover: 0 12px 28px rgba(25, 23, 22, 0.08);
+      --paper: #faf7f0;
+      --paper-edge: #dfd8ca;
+      --paper-ink: #181715;
+      --paper-red: #b91c34;
+      --paper-muted: #6e675d;
+      --paper-shadow: 0 4px 14px rgba(25, 23, 22, 0.14);
+      --paper-shadow-lg: 0 12px 28px rgba(25, 23, 22, 0.18);
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --r-key: 5px; --r-btn: 8px; --r-card: 12px; --r-poster: 16px; --r-panel: 20px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --t-fast: 140ms; --t-mid: 200ms; --t-enter: 340ms;
+    }
+    .dark {
+      --bg-main: #090d16;
+      --bg-elevated: #0d1320;
+      --card-main: #0f1523;
+      --card-hover: #131b2c;
+      --bg-muted: #161f33;
+      --border-main: #1c2538;
+      --border-strong: #2b3854;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent: #b7eb4d;
+      --accent-ink: #090d16;
+      --accent-soft: rgba(183, 235, 77, 0.12);
+      --accent-border: rgba(183, 235, 77, 0.44);
+      --positive: #4ade80;
+      --positive-soft: rgba(74, 222, 128, 0.12);
+      --negative: #fb7185;
+      --negative-soft: rgba(251, 113, 133, 0.12);
+      --header-bg: rgba(9, 13, 22, 0.82);
+      --card-shadow: none;
+      --card-shadow-hover: 0 16px 36px rgba(0, 0, 0, 0.36);
+      --paper-shadow: 0 6px 18px rgba(0, 0, 0, 0.42);
+      --paper-shadow-lg: 0 18px 40px rgba(0, 0, 0, 0.54);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; max-width: 100vw; overflow-x: hidden; min-height: 100vh; min-height: 100dvh; }
+    body {
+      font-family: var(--font-sans); background: var(--bg-main); color: var(--text-primary);
+      font-size: 15px; line-height: 1.55;
+      font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+      -webkit-font-smoothing: antialiased;
+      display: flex; flex-direction: column;
+      transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+    }
+    * { -ms-overflow-style: none; scrollbar-width: none; }
+    *::-webkit-scrollbar { display: none; width: 0; height: 0; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; color: inherit; cursor: pointer; }
+    button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .container { width: 100%; max-width: 1200px; margin: 0 auto; padding-inline: 16px; }
+    @media (min-width: 640px) { .container { padding-inline: 24px; } }
+    @media (min-width: 1024px) { .container { padding-inline: 32px; } }
+
+    .site-header { position: sticky; top: 0; z-index: 40; height: 60px; background: var(--header-bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--border-main); }
+    .site-header-inner { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .header-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .crumbs { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .crumbs-sep { color: var(--border-strong); user-select: none; }
+    .crumbs button { border: 0; background: none; padding: 0; font-size: 13px; color: var(--text-muted); }
+    .crumbs button:hover { color: var(--text-primary); }
+    .crumbs-current { color: var(--text-primary); font-weight: 500; }
+
+    .roro-logo { display: inline-flex; align-items: center; gap: 8px; user-select: none; flex-shrink: 0; border: 0; background: none; padding: 0; }
+    .roro-emblem { width: 28px; height: 28px; border-radius: 8px; background: var(--card-main); border: 1px solid var(--border-main); display: flex; align-items: center; justify-content: center; padding: 5px; }
+    .roro-wordmark { display: inline-flex; align-items: baseline; font-size: 20px; font-weight: 600; letter-spacing: -0.04em; line-height: 1; color: var(--accent); }
+    .roro-dot { width: 6px; height: 6px; border-radius: 999px; background: var(--accent); margin-left: 2px; display: inline-block; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      height: 36px; padding: 0 14px; border-radius: var(--r-btn);
+      border: 1px solid var(--border-main); background: var(--card-main); color: var(--text-primary);
+      font-size: 13px; font-weight: 500; white-space: nowrap;
+      transition: background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+    }
+    .btn:hover:not(:disabled) { background: var(--bg-muted); border-color: var(--border-strong); }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+    .btn-primary:hover:not(:disabled) { filter: brightness(0.94); background: var(--accent); border-color: var(--accent); }
+    .btn-lg { height: 44px; padding: 0 18px; font-size: 14px; }
+    .btn-icon { width: 36px; height: 36px; padding: 0; }
+    .btn-sm { height: 32px; padding: 0 12px; font-size: 12px; }
+    .keycap { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: var(--r-key); border: 1px solid var(--border-strong); background: var(--bg-muted); color: var(--text-muted); font-family: var(--font-mono); font-size: 11px; line-height: 1; }
+    .keycap-on-accent { border-color: rgba(0,0,0,0.22); background: rgba(0,0,0,0.12); color: var(--accent-ink); }
+
+    .surface-card { background: var(--card-main); border: 1px solid var(--border-main); border-radius: var(--r-card); box-shadow: var(--card-shadow); }
+    .page-main { padding-top: 32px; padding-bottom: 64px; flex: 1; }
+    @media (min-width: 640px) { .page-main { padding-top: 48px; padding-bottom: 80px; } }
+    .page-header-block { margin-bottom: 32px; max-width: 640px; }
+    .page-title { margin: 0; font-size: 32px; font-weight: 500; line-height: 1.12; letter-spacing: -0.025em; }
+    @media (min-width: 640px) { .page-title { font-size: 40px; } }
+    .page-sub { margin: 12px 0 0; font-size: 15px; line-height: 1.55; color: var(--text-secondary); }
+
+    .poster-grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
+    @media (min-width: 720px) { .poster-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; } }
+    .poster-card {
+      position: relative; display: flex; flex-direction: column; text-align: left; width: 100%; padding: 0;
+      background: var(--card-main); border: 1px solid var(--border-main); border-radius: var(--r-poster); overflow: hidden;
+      box-shadow: var(--card-shadow);
+      transition: transform var(--t-mid) var(--ease), border-color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease), box-shadow var(--t-mid) var(--ease);
+    }
+    .poster-card:hover { transform: translateY(-2px); border-color: var(--border-strong); background: var(--card-hover); box-shadow: var(--card-shadow-hover); }
+    .poster-card:active { transform: scale(0.985); }
+    .poster-card-featured:hover { border-color: var(--accent-border); }
+    .poster-card-muted { border-style: dashed; background: var(--bg-elevated); }
+    .poster-card-muted:hover { background: var(--card-main); border-color: var(--border-strong); }
+    .poster-stage { position: relative; width: 100%; aspect-ratio: 16 / 9; background: var(--bg-elevated); border-bottom: 1px solid var(--border-main); display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 20px; }
+    .dark .poster-stage { background: #0b101b; }
+    .poster-body { padding: 20px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    @media (min-width: 640px) { .poster-body { padding: 24px; } }
+    .poster-meta-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .poster-status { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-muted); font-family: var(--font-mono); }
+    .status-dot { width: 6px; height: 6px; border-radius: 999px; background: var(--accent); }
+    .status-dot-muted { background: var(--text-muted); }
+    .poster-title { margin: 0; font-size: 22px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.2; }
+    .poster-desc { margin: 0; font-size: 14px; color: var(--text-secondary); line-height: 1.5; max-width: 44ch; }
+    .poster-footer { margin-top: auto; padding-top: 12px; display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 500; color: var(--text-muted); }
+    .poster-card-featured .poster-footer { color: var(--accent); }
+
+    .playing-card {
+      position: relative; display: flex; flex-direction: column; justify-content: space-between; width: 100%; aspect-ratio: 5 / 7;
+      padding: 8px; border-radius: 10px; background: var(--paper); border: 1px solid var(--paper-edge); color: var(--paper-ink);
+      box-shadow: var(--paper-shadow); user-select: none; text-align: left;
+      transition: transform var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), opacity var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
+    }
+    .playing-card-red { color: var(--paper-red); }
+    .playing-card-interactive { cursor: pointer; }
+    .playing-card-interactive:hover:not(:disabled) { transform: translateY(-4px); box-shadow: var(--paper-shadow-lg); }
+    .playing-card-interactive:active:not(:disabled) { transform: translateY(-1px) scale(0.985); }
+    .playing-card-selected { box-shadow: 0 0 0 2px var(--accent), var(--paper-shadow-lg); transform: translateY(-4px); }
+    .playing-card-dim { opacity: 0.24; box-shadow: none; }
+    .playing-card-corner { display: flex; flex-direction: column; align-items: center; line-height: 1; width: fit-content; }
+    .playing-card-rank { font-family: var(--font-mono); font-size: 14px; font-weight: 500; letter-spacing: -0.02em; }
+    .playing-card-suit-sm { width: 12px; height: 12px; margin-top: 2px; }
+    .playing-card-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; pointer-events: none; }
+    .playing-card-suit-lg { width: 30px; height: 30px; }
+    .playing-card-role { font-size: 11px; font-weight: 500; color: var(--paper-muted); }
+    .playing-card-corner-br { align-self: flex-end; transform: rotate(180deg); }
+    .playing-card-sm { width: 56px; padding: 5px; border-radius: 7px; box-shadow: 0 2px 8px rgba(0,0,0,0.22); }
+    .playing-card-sm .playing-card-rank { font-size: 11px; }
+    .playing-card-sm .playing-card-suit-sm { width: 9px; height: 9px; margin-top: 1px; }
+    .playing-card-sm .playing-card-suit-lg { width: 18px; height: 18px; }
+
+    .card-fan { display: flex; align-items: center; justify-content: center; position: relative; height: 144px; width: 100%; }
+    .card-fan-item { width: 84px; position: absolute; transition: transform var(--t-mid) var(--ease); }
+    @media (min-width: 640px) { .card-fan { height: 164px; } .card-fan-item { width: 96px; } }
+    .card-fan-item-0 { transform: translateX(-64px) rotate(-11deg) translateY(8px); z-index: 0; }
+    .card-fan-item-1 { transform: translateX(-22px) rotate(-4deg) translateY(-2px); z-index: 1; }
+    .card-fan-item-2 { transform: translateX(22px) rotate(4deg) translateY(-2px); z-index: 2; }
+    .card-fan-item-3 { transform: translateX(64px) rotate(11deg) translateY(8px); z-index: 3; }
+    .poster-card:hover .card-fan-item-0 { transform: translateX(-76px) rotate(-14deg) translateY(4px); }
+    .poster-card:hover .card-fan-item-1 { transform: translateX(-26px) rotate(-5deg) translateY(-6px); }
+    .poster-card:hover .card-fan-item-2 { transform: translateX(26px) rotate(5deg) translateY(-6px); }
+    .poster-card:hover .card-fan-item-3 { transform: translateX(76px) rotate(14deg) translateY(4px); }
+
+    .hero-split { display: grid; grid-template-columns: 1fr; gap: 32px; align-items: center; padding-bottom: 48px; border-bottom: 1px solid var(--border-main); }
+    @media (min-width: 960px) { .hero-split { grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 48px; padding-bottom: 64px; } }
+    .hero-actions { margin-top: 24px; display: flex; flex-wrap: wrap; gap: 12px; }
+    .hero-stage { background: var(--card-main); border: 1px solid var(--border-main); border-radius: var(--r-panel); padding: 28px 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; }
+    .dark .hero-stage { background: #0b101b; }
+    .hero-stats-row { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding-top: 16px; border-top: 1px solid var(--border-main); }
+    .hero-stat { display: flex; flex-direction: column; gap: 2px; }
+    .hero-stat-val { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 20px; font-weight: 500; }
+    .hero-stat-label { font-size: 12px; color: var(--text-muted); }
+
+    .jump-nav { display: flex; align-items: center; gap: 4px; overflow-x: auto; padding: 12px 0; border-bottom: 1px solid var(--border-main); }
+    .jump-link { display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border-radius: var(--r-btn); border: 0; background: none; font-size: 13px; color: var(--text-muted); white-space: nowrap; }
+    .jump-link:hover { background: var(--bg-muted); color: var(--text-primary); }
+
+    .rule-section { padding: 40px 0; border-bottom: 1px solid var(--border-main); }
+    @media (min-width: 640px) { .rule-section { padding: 56px 0; } }
+    .rule-section:last-of-type { border-bottom: 0; }
+    .section-head { display: flex; flex-direction: column; gap: 8px; margin-bottom: 24px; }
+    @media (min-width: 768px) { .section-head-row { flex-direction: row; align-items: flex-end; justify-content: space-between; gap: 24px; } }
+    .section-title { margin: 0; font-size: 24px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.2; }
+    .section-desc { margin: 0; font-size: 14px; color: var(--text-secondary); max-width: 58ch; }
+
+    .segmented { display: inline-flex; padding: 4px; border-radius: 10px; background: var(--bg-muted); border: 1px solid var(--border-main); gap: 4px; width: fit-content; }
+    .seg-btn { height: 32px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; font-size: 13px; font-weight: 500; color: var(--text-muted); white-space: nowrap; }
+    .seg-btn:hover { color: var(--text-primary); }
+    .seg-btn-active { background: var(--card-main); color: var(--text-primary); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+
+    .deck-panel { padding: 20px; border-radius: var(--r-poster); background: var(--card-main); border: 1px solid var(--border-main); }
+    @media (min-width: 640px) { .deck-panel { padding: 24px; } }
+    .deck-suit-row { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border-main); }
+    .deck-suit-row:last-of-type { border-bottom: 0; padding-bottom: 0; }
+    .deck-suit-row:first-child { padding-top: 0; }
+    .deck-suit-label { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; }
+    .deck-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .deck-chip { display: inline-flex; align-items: center; justify-content: center; min-width: 34px; height: 32px; padding: 0 6px; border-radius: 6px; font-family: var(--font-mono); font-size: 12px; font-weight: 500; background: var(--paper); color: var(--paper-ink); border: 1px solid var(--paper-edge); transition: opacity var(--t-mid) var(--ease), background-color var(--t-mid) var(--ease), color var(--t-mid) var(--ease); }
+    .deck-chip-red { color: var(--paper-red); }
+    .deck-chip-removed { opacity: 0.34; background: var(--bg-muted); color: var(--text-muted); border-color: var(--border-main); text-decoration: line-through; }
+    .deck-summary-bar { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border-main); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    @media (min-width: 640px) { .deck-summary-bar { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .deck-summary-num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 22px; font-weight: 500; display: block; }
+    .deck-summary-lbl { font-size: 12px; color: var(--text-muted); }
+
+    .suit-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 768px) { .suit-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .suit-card { padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+    .suit-card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .suit-card-title { margin: 0; font-size: 16px; font-weight: 500; }
+    .suit-card-body { margin: 0; font-size: 14px; color: var(--text-secondary); }
+    .suit-card-meta { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border-main); font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); }
+
+    .value-strip { margin-top: 16px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    @media (min-width: 640px) { .value-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .value-cell { padding: 12px 16px; border-radius: var(--r-card); border: 1px solid var(--border-main); background: var(--card-main); display: flex; align-items: center; justify-content: space-between; font-size: 14px; }
+
+    .sandbox-shell { border-radius: var(--r-panel); border: 1px solid var(--border-main); background: var(--card-main); overflow: hidden; }
+    .sandbox-hud { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 16px 20px; background: var(--bg-elevated); border-bottom: 1px solid var(--border-main); }
+    @media (min-width: 768px) { .sandbox-hud { grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 16px 24px; } }
+    .hud-stat { display: flex; flex-direction: column; gap: 4px; }
+    .hud-label { font-size: 12px; color: var(--text-muted); }
+    .hud-value { display: flex; align-items: baseline; gap: 6px; font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 20px; font-weight: 500; }
+    .hud-sub { font-size: 12px; color: var(--text-muted); font-weight: 400; }
+    .hp-track { width: 100%; height: 6px; border-radius: 999px; background: var(--bg-muted); overflow: hidden; }
+    .hp-fill { height: 100%; background: var(--accent); transition: transform var(--t-mid) var(--ease), background-color var(--t-fast) var(--ease); transform-origin: left center; }
+    .hp-fill-low { background: var(--negative); }
+
+    .sandbox-grid { display: grid; grid-template-columns: 1fr; }
+    @media (min-width: 960px) { .sandbox-grid { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); } }
+    .sandbox-board { padding: 20px; display: flex; flex-direction: column; gap: 20px; }
+    @media (min-width: 640px) { .sandbox-board { padding: 24px; } }
+    .room-cards-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    @media (min-width: 560px) { .room-cards-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; } }
+    .room-slot { display: flex; flex-direction: column; gap: 8px; }
+    .room-slot-tag { display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); }
+    .carried-badge { color: var(--accent); font-weight: 500; }
+
+    .action-bar { padding: 16px; border-radius: var(--r-card); background: var(--bg-elevated); border: 1px solid var(--border-main); display: flex; flex-direction: column; gap: 12px; }
+    @media (min-width: 640px) { .action-bar { flex-direction: row; align-items: center; justify-content: space-between; } }
+    .action-bar-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .action-bar-title { font-size: 14px; font-weight: 500; }
+    .action-bar-sub { font-size: 13px; color: var(--text-muted); }
+    .action-bar-buttons { display: flex; flex-wrap: wrap; gap: 8px; flex-shrink: 0; }
+    .sandbox-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; border-top: 1px solid var(--border-main); }
+
+    .sandbox-side { padding: 20px; border-top: 1px solid var(--border-main); display: flex; flex-direction: column; gap: 20px; background: var(--bg-elevated); }
+    @media (min-width: 960px) { .sandbox-side { border-top: 0; border-left: 1px solid var(--border-main); padding: 24px; } }
+    .side-block-title { margin: 0 0 10px; font-size: 13px; font-weight: 500; display: flex; align-items: center; justify-content: space-between; }
+    .weapon-tray { min-height: 92px; padding: 12px; border-radius: var(--r-card); border: 1px dashed var(--border-strong); background: var(--card-main); display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .weapon-tray-active { border-style: solid; border-color: var(--accent-border); }
+    .slain-stack { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .slain-pill { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 6px; background: var(--bg-muted); border: 1px solid var(--border-main); font-family: var(--font-mono); font-size: 12px; }
+    .log-list { display: flex; flex-direction: column; gap: 6px; max-height: 216px; overflow-y: auto; }
+    .log-row { padding: 8px 10px; border-radius: 8px; background: var(--card-main); border: 1px solid var(--border-main); font-size: 13px; color: var(--text-secondary); display: flex; justify-content: space-between; gap: 8px; }
+
+    .lab-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 768px) { .lab-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; } }
+    .lab-card { padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+    @media (min-width: 640px) { .lab-card { padding: 24px; } }
+    .lab-monsters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .range-input { width: 100%; accent-color: var(--accent); }
+    .score-result { padding: 16px; border-radius: var(--r-card); background: var(--bg-elevated); border: 1px solid var(--border-main); display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+    .score-num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 32px; font-weight: 500; line-height: 1; }
+
+    .outcome-banner { padding: 20px; border-radius: var(--r-card); border: 1px solid var(--border-strong); background: var(--bg-elevated); display: flex; flex-direction: column; gap: 12px; }
+    @media (min-width: 640px) { .outcome-banner { flex-direction: row; align-items: center; justify-content: space-between; } }
+    .outcome-win { border-color: var(--positive); background: var(--positive-soft); }
+    .outcome-loss { border-color: var(--negative); background: var(--negative-soft); }
+
+    .modal-backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(9, 13, 22, 0.62); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; padding: 16px; animation: fadeIn 180ms var(--ease); }
+    .modal-panel { width: 100%; max-width: 440px; padding: 24px; border-radius: var(--r-poster); background: var(--card-main); border: 1px solid var(--border-strong); box-shadow: 0 24px 60px rgba(0,0,0,0.42); display: flex; flex-direction: column; gap: 16px; animation: riseIn 220ms var(--ease); }
+    .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .modal-title { margin: 0; font-size: 20px; font-weight: 500; letter-spacing: -0.02em; }
+    .modal-desc { margin: 0; font-size: 14px; color: var(--text-secondary); line-height: 1.55; }
+
+    .site-footer { border-top: 1px solid var(--border-main); padding: 24px 0; font-size: 13px; color: var(--text-muted); }
+    .site-footer-inner { display: flex; flex-direction: column; gap: 8px; }
+    @media (min-width: 640px) { .site-footer-inner { flex-direction: row; align-items: center; justify-content: space-between; } }
+
+    .row { display: flex; align-items: center; gap: 8px; }
+    .stack-sm { display: flex; flex-direction: column; gap: 8px; }
+    .text-pos { color: var(--positive); }
+    .text-neg { color: var(--negative); }
+    .text-accent { color: var(--accent); }
+    .text-muted { color: var(--text-muted); }
+    .hide-mobile { display: none; }
+    @media (min-width: 640px) { .hide-mobile { display: inline-flex; } }
+
+    .enter { animation: riseIn var(--t-enter) var(--ease) both; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes riseIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container site-header-inner">
+      <div class="header-left">
+        <button type="button" class="roro-logo" onclick="go('/')" aria-label="roro Games home">
+          <span class="roro-emblem" aria-hidden="true">
+            <svg viewBox="0 0 100 100" width="18" height="18" fill="none">
+              <rect x="18" y="52" width="16" height="34" rx="4" fill="#10b981" />
+              <rect x="42" y="34" width="16" height="52" rx="4" fill="var(--accent)" opacity="0.82" />
+              <rect x="66" y="18" width="16" height="68" rx="4" fill="var(--accent)" />
+              <circle cx="74" cy="8" r="5" fill="var(--accent)" />
+            </svg>
+          </span>
+          <span class="roro-wordmark">roro<span class="roro-dot"></span></span>
+        </button>
+        <nav class="crumbs" id="crumbs" aria-label="Breadcrumb"></nav>
+      </div>
+      <div class="header-right">
+        <button type="button" class="btn btn-icon" id="themeBtn" onclick="toggleTheme()" aria-label="Toggle theme"></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="app" class="container page-main"></main>
+
+  <footer class="site-footer">
+    <div class="container site-footer-inner">
+      <span>roro. Games — built with the financial-dashboard design system</span>
+      <span class="mono" style="font-size:12px">Scoundrel © Zach Gage &amp; Kurt Bieg</span>
+    </div>
+  </footer>
+
+  <div id="modalRoot"></div>
+
+  <script>
+    const SUITS = {
+      spades: '<path d="M12 2C9.5 6 4 9.2 4 13.5c0 2.5 2 4.3 4.3 4.3 1.3 0 2.4-.5 3.1-1.3-.1 1.7-.7 3.1-2.2 4.2-.2.2-.1.5.2.5h5.2c.3 0 .4-.3.2-.5-1.5-1.1-2.1-2.5-2.2-4.2.7.8 1.8 1.3 3.1 1.3 2.3 0 4.3-1.8 4.3-4.3C20 9.2 14.5 6 12 2Z"/>',
+      clubs: '<path d="M12 3a3.7 3.7 0 0 0-3.1 5.7A3.8 3.8 0 0 0 3.5 12.4a3.8 3.8 0 0 0 7.1 1.9c-.1 2.2-.6 4-2.2 5.4-.2.2-.1.5.2.5h6.8c.3 0 .4-.3.2-.5-1.6-1.4-2.1-3.2-2.2-5.4a3.8 3.8 0 0 0 7.1-1.9 3.8 3.8 0 0 0-5.4-3.7A3.7 3.7 0 0 0 12 3Z"/>',
+      hearts: '<path d="M12 20.5s-7.5-4.7-9-9.7C1.9 7.2 4.2 4 7.7 4c1.9 0 3.5 1 4.3 2.5C12.8 5 14.4 4 16.3 4 19.8 4 22.1 7.2 21 10.8c-1.5 5-9 9.7-9 9.7Z"/>',
+      diamonds: '<path d="M12 2 20 12l-8 10-8-10L12 2Z"/>'
+    };
+    const ICONS = {
+      sun: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>',
+      moon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>',
+      arrowR: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+      arrowL: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>',
+      book: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>',
+      play: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg>',
+      playLg: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg>',
+      rotate: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
+      skip: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m13 17 5-5-5-5M6 17l5-5-5-5"/></svg>',
+      shield: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+      plus: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+      x: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>'
+    };
+    const GLYPH = { spades: '♠', clubs: '♣', hearts: '♥', diamonds: '♦' };
+    const rankLabel = (v) => v === 11 ? 'J' : v === 12 ? 'Q' : v === 13 ? 'K' : v === 14 ? 'A' : String(v);
+    const isRed = (s) => s === 'hearts' || s === 'diamonds';
+    const isMonster = (c) => c.suit === 'spades' || c.suit === 'clubs';
+    const cardRole = (s) => s === 'hearts' ? 'Potion' : s === 'diamonds' ? 'Weapon' : 'Monster';
+    const cardShort = (c) => rankLabel(c.value) + GLYPH[c.suit];
+    const suitSvg = (suit, cls) => `<svg viewBox="0 0 24 24" fill="currentColor" class="${cls}" aria-hidden="true">${SUITS[suit]}</svg>`;
+
+    function cardHTML(card, opts = {}) {
+      const cls = ['playing-card'];
+      if (opts.size === 'sm') cls.push('playing-card-sm');
+      if (isRed(card.suit)) cls.push('playing-card-red');
+      if (opts.selected) cls.push('playing-card-selected');
+      if (opts.dim) cls.push('playing-card-dim');
+      if (opts.interactive) cls.push('playing-card-interactive');
+      const inner = `
+        <span class="playing-card-corner"><span class="playing-card-rank">${rankLabel(card.value)}</span>${suitSvg(card.suit, 'playing-card-suit-sm')}</span>
+        <span class="playing-card-center">${suitSvg(card.suit, 'playing-card-suit-lg')}${opts.showRole && opts.size !== 'sm' ? `<span class="playing-card-role">${cardRole(card.suit)}</span>` : ''}</span>
+        <span class="playing-card-corner playing-card-corner-br" aria-hidden="true"><span class="playing-card-rank">${rankLabel(card.value)}</span>${suitSvg(card.suit, 'playing-card-suit-sm')}</span>`;
+      if (opts.interactive) {
+        return `<button type="button" class="${cls.join(' ')}" onclick="${opts.onClick}">${inner}</button>`;
+      }
+      return `<div class="${cls.join(' ')}">${inner}</div>`;
+    }
+
+    function fanHTML(cards, showRole) {
+      return `<div class="card-fan">${cards.map((c, i) => `<div class="card-fan-item card-fan-item-${i}">${cardHTML(c, { showRole })}</div>`).join('')}</div>`;
+    }
+
+    // Theme
+    function updateThemeBtn() {
+      const dark = document.documentElement.classList.contains('dark');
+      document.getElementById('themeBtn').innerHTML = dark ? ICONS.sun : ICONS.moon;
+    }
+    function toggleTheme() {
+      const r = document.documentElement;
+      const toLight = r.classList.contains('dark');
+      r.classList.toggle('dark', !toLight);
+      r.classList.toggle('light', toLight);
+      try { localStorage.setItem('roro_theme', toLight ? 'light' : 'dark'); } catch (e) {}
+      document.querySelector('meta[name="theme-color"]').setAttribute('content', toLight ? '#f7f5ef' : '#090d16');
+      updateThemeBtn();
+    }
+
+    // App state
+    let currentRoute = '/';
+    let modalOpen = false;
+    let deckMode = 'dungeon';
+    let labSlain = [];
+    let calcMode = 'win', calcHp = 14, calcLastPotion = false, calcPotionVal = 8, calcRemaining = 32;
+    let selectedId = null;
+    let game = null;
+
+    function makeDungeon() {
+      const a = [];
+      ['spades', 'clubs'].forEach((s) => { for (let v = 2; v <= 14; v++) a.push({ id: `${s}-${v}`, suit: s, value: v }); });
+      ['hearts', 'diamonds'].forEach((s) => { for (let v = 2; v <= 10; v++) a.push({ id: `${s}-${v}`, suit: s, value: v }); });
+      for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+      return a;
+    }
+    function newGame() {
+      const deck = makeDungeon();
+      const room = deck.splice(0, 4);
+      game = { hp: 20, maxHp: 20, deck, room, roomNumber: 1, roomResolvedCount: 0, carriedCardId: null, weapon: null, potionUsedThisRoom: false, avoidedLastRoom: false, status: 'playing', score: 0, bonusPotion: 0, remainingMonsterSum: 0, log: [{ text: 'Entered Room 1. Pick 3 of 4 cards or avoid.', tone: 'neutral', delta: '' }] };
+      selectedId = null;
+    }
+    function canUseWeaponOn(w, m) {
+      if (!w) return false;
+      if (w.slain.length === 0) return true;
+      return m.value < w.slain[w.slain.length - 1].value;
+    }
+    function weaponBlockReason(w, m) {
+      if (!w) return 'No weapon equipped';
+      if (w.slain.length === 0) return '';
+      const last = w.slain[w.slain.length - 1];
+      return m.value >= last.value ? `Last slew ${cardShort(last)} (${last.value}) — need under ${last.value}` : '';
+    }
+    function avoidReason() {
+      if (game.status !== 'playing') return 'Run finished';
+      if (game.roomResolvedCount > 0) return 'Already resolved a card in this room';
+      if (game.avoidedLastRoom) return 'Cannot avoid two rooms in a row';
+      if (game.deck.length === 0) return 'No more cards in the Dungeon';
+      return null;
+    }
+    function doAvoid() {
+      if (avoidReason()) return;
+      game.deck = [...game.deck, ...game.room];
+      game.room = game.deck.splice(0, Math.min(4, game.deck.length));
+      game.log.unshift({ text: `Avoided Room ${game.roomNumber} — cards placed on bottom`, tone: 'neutral', delta: '' });
+      game.roomNumber += 1; game.roomResolvedCount = 0; game.carriedCardId = null; game.potionUsedThisRoom = false; game.avoidedLastRoom = true; selectedId = null;
+      render();
+    }
+    function doResolve(cardId, mode) {
+      if (game.status !== 'playing') return;
+      const idx = game.room.findIndex((c) => c.id === cardId);
+      if (idx === -1) return;
+      const card = game.room.splice(idx, 1)[0];
+      if (game.carriedCardId === card.id) game.carriedCardId = null;
+      game.roomResolvedCount += 1;
+      if (card.suit === 'hearts') {
+        if (game.potionUsedThisRoom) {
+          game.log.unshift({ text: `Discarded ${cardShort(card)} — one potion per room`, tone: 'neutral', delta: '+0' });
+        } else {
+          const gained = Math.min(card.value, game.maxHp - game.hp);
+          game.hp += gained; game.potionUsedThisRoom = true;
+          game.log.unshift({ text: gained < card.value ? `Drank ${cardShort(card)} (capped at 20 HP)` : `Drank ${cardShort(card)}`, tone: gained > 0 ? 'pos' : 'neutral', delta: `+${gained}` });
+        }
+      } else if (card.suit === 'diamonds') {
+        const prev = game.weapon ? cardShort(game.weapon.card) : null;
+        game.weapon = { card, slain: [] };
+        game.log.unshift({ text: prev ? `Equipped ${cardShort(card)} (dropped ${prev})` : `Equipped ${cardShort(card)}`, tone: 'neutral', delta: '' });
+      } else {
+        if (mode === 'weapon' && canUseWeaponOn(game.weapon, card)) {
+          const dmg = Math.max(0, card.value - game.weapon.card.value);
+          game.hp = Math.max(0, game.hp - dmg);
+          game.weapon.slain.push(card);
+          game.log.unshift({ text: `Slew ${cardShort(card)} with ${cardShort(game.weapon.card)}`, tone: dmg === 0 ? 'pos' : 'neg', delta: dmg === 0 ? '0' : `−${dmg}` });
+        } else {
+          game.hp = Math.max(0, game.hp - card.value);
+          game.log.unshift({ text: `Fought ${cardShort(card)} barehanded`, tone: 'neg', delta: `−${card.value}` });
+        }
+      }
+      if (game.hp <= 0) {
+        game.status = 'lost';
+        game.remainingMonsterSum = [...game.room, ...game.deck].reduce((s, c) => isMonster(c) ? s + c.value : s, 0);
+        game.score = -game.remainingMonsterSum;
+        game.log.unshift({ text: `Defeated — ${game.remainingMonsterSum} monster value left`, tone: 'neg', delta: String(game.score) });
+      } else if (game.room.length === 0 && game.deck.length === 0) {
+        game.status = 'won';
+        game.bonusPotion = game.hp === game.maxHp && card.suit === 'hearts' ? card.value : 0;
+        game.score = game.hp + game.bonusPotion;
+        game.log.unshift({ text: game.bonusPotion ? `Dungeon cleared with potion bonus (+${game.bonusPotion})` : 'Dungeon cleared', tone: 'pos', delta: String(game.score) });
+      } else if (game.room.length === 1 && game.deck.length > 0) {
+        const carried = game.room[0];
+        game.carriedCardId = carried.id;
+        game.room.push(...game.deck.splice(0, Math.min(3, game.deck.length)));
+        game.roomNumber += 1; game.roomResolvedCount = 0; game.potionUsedThisRoom = false; game.avoidedLastRoom = false;
+        game.log.unshift({ text: `${cardShort(carried)} carries into Room ${game.roomNumber}`, tone: 'neutral', delta: '' });
+      }
+      selectedId = null;
+      render();
+    }
+    function clickRoomCard(id) {
+      const c = game.room.find((x) => x.id === id);
+      if (!c || game.status !== 'playing') return;
+      if (isMonster(c)) { selectedId = selectedId === id ? null : id; render(); }
+      else doResolve(c.id, 'weapon');
+    }
+    function resetSandbox() { newGame(); render(); }
+
+    const LAB_MONSTERS = [
+      { id: 'lab-s10', suit: 'spades', value: 10 },
+      { id: 'lab-c7', suit: 'clubs', value: 7 },
+      { id: 'lab-s7', suit: 'spades', value: 7 },
+      { id: 'lab-c4', suit: 'clubs', value: 4 }
+    ];
+    function clickLab(id) {
+      const m = LAB_MONSTERS.find((x) => x.id === id);
+      const last = labSlain.length ? labSlain[labSlain.length - 1] : null;
+      if (!m || labSlain.some((x) => x.id === id) || (last && m.value >= last.value)) return;
+      labSlain.push(m); render();
+    }
+
+    function go(route) {
+      currentRoute = route;
+      window.location.hash = '#' + route;
+      window.scrollTo(0, 0);
+      render();
+    }
+    function openModal() { modalOpen = true; renderModal(); }
+    function closeModal() { modalOpen = false; renderModal(); }
+    function jumpTo(id) { const el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+
+    function renderModal() {
+      const root = document.getElementById('modalRoot');
+      if (!modalOpen) { root.innerHTML = ''; return; }
+      root.innerHTML = `
+        <div class="modal-backdrop" role="dialog" aria-modal="true" onclick="closeModal()">
+          <div class="modal-panel" onclick="event.stopPropagation()">
+            <div class="modal-head">
+              <div class="stack-sm" style="gap:4px">
+                <span class="mono text-muted" style="font-size:12px">Play mode</span>
+                <h2 class="modal-title">Feature coming up</h2>
+              </div>
+              <button type="button" class="btn btn-icon btn-sm" aria-label="Close" onclick="closeModal()">${ICONS.x}</button>
+            </div>
+            <p class="modal-desc">Dedicated full-screen games are queued up next. In the meantime, you can already play through a live shuffled 44-card room inside the Scoundrel rulebook.</p>
+            <div class="row" style="justify-content:flex-end;flex-wrap:wrap">
+              <button type="button" class="btn" onclick="closeModal()">Close</button>
+              <button type="button" class="btn btn-primary" onclick="closeModal();go('/rules/scoundrel')">Open Scoundrel rules ${ICONS.arrowR}</button>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function renderCrumbs() {
+      const el = document.getElementById('crumbs');
+      if (currentRoute === '/') {
+        el.innerHTML = `<span class="crumbs-sep">/</span><span class="crumbs-current">Games</span>`;
+      } else if (currentRoute === '/rules/') {
+        el.innerHTML = `<span class="crumbs-sep">/</span><button type="button" onclick="go('/')">Games</button><span class="crumbs-sep">/</span><span class="crumbs-current">Rules</span>`;
+      } else {
+        el.innerHTML = `<span class="crumbs-sep">/</span><button type="button" onclick="go('/')">Games</button><span class="crumbs-sep">/</span><button type="button" onclick="go('/rules/')">Rules</button><span class="crumbs-sep">/</span><span class="crumbs-current">Scoundrel</span>`;
+      }
+    }
+
+    function renderHome() {
+      const preview = [
+        { id: 'hp-s14', suit: 'spades', value: 14 },
+        { id: 'hp-d8', suit: 'diamonds', value: 8 },
+        { id: 'hp-h10', suit: 'hearts', value: 10 },
+        { id: 'hp-ck', suit: 'clubs', value: 13 }
+      ];
+      return `
+        <div class="enter">
+          <div class="page-header-block">
+            <h1 class="page-title">Games</h1>
+            <p class="page-sub">Interactive rulebooks and browser card games designed for a standard 52-card deck. Open a rulebook to learn by playing hands.</p>
+          </div>
+          <section class="poster-grid" aria-label="Sections">
+            <button type="button" class="poster-card poster-card-featured" onclick="go('/rules/')">
+              <div class="poster-stage" aria-hidden="true">${fanHTML(preview, false)}</div>
+              <div class="poster-body">
+                <div class="poster-meta-row">
+                  <span class="poster-status"><span class="status-dot"></span>1 rulebook</span>
+                  <span class="text-muted">${ICONS.book}</span>
+                </div>
+                <h2 class="poster-title">Rules</h2>
+                <p class="poster-desc">Step-by-step interactive guides with live deck prep, combat checks, and playable sample rooms.</p>
+                <div class="poster-footer"><span>Browse rules</span>${ICONS.arrowR}</div>
+              </div>
+            </button>
+            <button type="button" class="poster-card poster-card-muted" onclick="openModal()">
+              <div class="poster-stage" aria-hidden="true">
+                <div style="width:112px;height:152px;border-radius:12px;border:1px dashed var(--border-strong);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--text-muted)">
+                  ${ICONS.playLg}<span class="mono" style="font-size:11px">Next release</span>
+                </div>
+              </div>
+              <div class="poster-body">
+                <div class="poster-meta-row">
+                  <span class="poster-status"><span class="status-dot status-dot-muted"></span>Coming soon</span>
+                  <span class="text-muted">${ICONS.play}</span>
+                </div>
+                <h2 class="poster-title">Game</h2>
+                <p class="poster-desc">Full playable matches with run history, high-score tracking, and tabletop themes.</p>
+                <div class="poster-footer"><span>Feature coming up</span>${ICONS.arrowR}</div>
+              </div>
+            </button>
+          </section>
+        </div>`;
+    }
+
+    function renderRulesIndex() {
+      const fan = [
+        { id: 'ri-s10', suit: 'spades', value: 10 },
+        { id: 'ri-d6', suit: 'diamonds', value: 6 },
+        { id: 'ri-h5', suit: 'hearts', value: 5 },
+        { id: 'ri-cq', suit: 'clubs', value: 12 }
+      ];
+      return `
+        <div class="enter">
+          <div style="margin-bottom:20px"><button type="button" class="btn btn-sm" onclick="go('/')">${ICONS.arrowL} Games</button></div>
+          <div class="page-header-block">
+            <h1 class="page-title">Rules</h1>
+            <p class="page-sub">Pick a game below to open its interactive rulebook. Every new game added to the registry appears here automatically.</p>
+          </div>
+          <section class="poster-grid" aria-label="Game rulebooks">
+            <button type="button" class="poster-card poster-card-featured" onclick="go('/rules/scoundrel')">
+              <div class="poster-stage" aria-hidden="true">${fanHTML(fan, true)}</div>
+              <div class="poster-body">
+                <div class="poster-meta-row">
+                  <span class="poster-status"><span class="status-dot"></span>1 player · 44 cards</span>
+                  <span class="mono text-muted" style="font-size:12px">10–15 min</span>
+                </div>
+                <h2 class="poster-title">Scoundrel</h2>
+                <p class="poster-desc">Solo dungeon crawl played with 44 cards from a standard deck.</p>
+                <div class="poster-footer"><span>Open rulebook</span>${ICONS.arrowR}</div>
+              </div>
+            </button>
+            <div class="poster-card poster-card-muted" style="cursor:default">
+              <div class="poster-stage" aria-hidden="true">
+                <div style="width:56px;height:56px;border-radius:12px;border:1px dashed var(--border-strong);display:flex;align-items:center;justify-content:center;color:var(--text-muted)">${ICONS.plus}</div>
+              </div>
+              <div class="poster-body">
+                <div class="poster-meta-row"><span class="poster-status"><span class="status-dot status-dot-muted"></span>Upcoming</span></div>
+                <h2 class="poster-title">More games soon</h2>
+                <p class="poster-desc">Additional standard-deck rulebooks will live here alongside Scoundrel.</p>
+              </div>
+            </div>
+          </section>
+        </div>`;
+    }
+
+    function renderSandbox() {
+      const aReason = avoidReason();
+      const hpPct = Math.max(0, Math.min(1, game.hp / game.maxHp));
+      const leftToPick = game.deck.length > 0 ? Math.max(0, game.room.length - 1) : game.room.length;
+      const sel = game.room.find((c) => c.id === selectedId) || null;
+      const monSel = sel && isMonster(sel) ? sel : null;
+      const wAllowed = monSel ? canUseWeaponOn(game.weapon, monSel) : false;
+      const wDmg = monSel && game.weapon ? Math.max(0, monSel.value - game.weapon.card.value) : 0;
+
+      const boardHTML = game.status !== 'playing'
+        ? `<div class="outcome-banner ${game.status === 'won' ? 'outcome-win' : 'outcome-loss'}">
+            <div class="stack-sm" style="gap:4px">
+              <span class="action-bar-title">${game.status === 'won' ? 'Dungeon cleared' : 'Defeated'}</span>
+              <span class="action-bar-sub">${game.status === 'won' ? (game.bonusPotion ? `Final HP 20 + last card potion ${game.bonusPotion}` : `Final score equals remaining HP (${game.hp})`) : `Remaining monster total: ${game.remainingMonsterSum} across deck and room`}</span>
+            </div>
+            <div class="row" style="gap:16px">
+              <span class="score-num ${game.status === 'won' ? 'text-pos' : 'text-neg'}">${game.score}</span>
+              <button type="button" class="btn btn-primary" onclick="resetSandbox()">${ICONS.rotate} New run</button>
+            </div>
+          </div>`
+        : `<div class="room-cards-grid">${game.room.map((c, i) => `
+            <div class="room-slot">
+              <div class="room-slot-tag">
+                <span class="${c.id === game.carriedCardId ? 'carried-badge' : ''}">${c.id === game.carriedCardId ? 'Carried' : `Slot ${i + 1}`}</span>
+                <span class="keycap hide-mobile">${i + 1}</span>
+              </div>
+              ${cardHTML(c, { interactive: true, showRole: true, selected: c.id === selectedId, onClick: `clickRoomCard('${c.id}')` })}
+            </div>`).join('')}</div>`;
+
+      const actionHTML = game.status === 'playing' ? (monSel
+        ? `<div class="action-bar">
+            <div class="action-bar-text">
+              <span class="action-bar-title">Fight ${cardShort(monSel)} (value ${monSel.value})</span>
+              <span class="action-bar-sub">${wAllowed ? `Choose ${cardShort(game.weapon.card)} to reduce damage, or save durability barehanded` : weaponBlockReason(game.weapon, monSel)}</span>
+            </div>
+            <div class="action-bar-buttons">
+              ${wAllowed ? `<button type="button" class="btn btn-primary" onclick="doResolve('${monSel.id}','weapon')">${ICONS.shield} Use ${cardShort(game.weapon.card)} (${wDmg === 0 ? '0 dmg' : `−${wDmg}`}) <span class="keycap keycap-on-accent hide-mobile">W</span></button>` : ''}
+              <button type="button" class="btn ${wAllowed ? '' : 'btn-primary'}" onclick="doResolve('${monSel.id}','barehanded')">Barehanded (−${monSel.value}) <span class="keycap hide-mobile ${wAllowed ? '' : 'keycap-on-accent'}">B</span></button>
+            </div>
+          </div>`
+        : `<div class="action-bar">
+            <div class="action-bar-text">
+              <span class="action-bar-title">${game.deck.length > 0 ? `Resolve ${leftToPick} more ${leftToPick === 1 ? 'card' : 'cards'} in Room ${game.roomNumber}` : `Final room — clear ${leftToPick} remaining ${leftToPick === 1 ? 'card' : 'cards'}`}</span>
+              <span class="action-bar-sub">Click a potion to heal, a diamond to equip, or a black card to choose how to fight</span>
+            </div>
+          </div>`) : '';
+
+      return `
+        <div class="sandbox-shell">
+          <div class="sandbox-hud">
+            <div class="hud-stat">
+              <span class="hud-label">Health</span>
+              <span class="hud-value"><span class="${game.hp <= 6 ? 'text-neg' : ''}">${game.hp}</span><span class="hud-sub">/ ${game.maxHp}</span></span>
+              <div class="hp-track"><div class="hp-fill ${game.hp <= 6 ? 'hp-fill-low' : ''}" style="transform:scaleX(${hpPct})"></div></div>
+            </div>
+            <div class="hud-stat"><span class="hud-label">Dungeon deck</span><span class="hud-value">${game.deck.length}<span class="hud-sub">cards left</span></span></div>
+            <div class="hud-stat"><span class="hud-label">Room</span><span class="hud-value">${game.roomNumber}<span class="hud-sub">${game.status === 'playing' ? `${leftToPick} to pick` : 'finished'}</span></span></div>
+            <div class="hud-stat"><span class="hud-label">Potion this room</span><span class="hud-value"><span class="${game.potionUsedThisRoom ? 'text-muted' : 'text-pos'}">${game.potionUsedThisRoom ? 'Used' : 'Ready'}</span></span></div>
+          </div>
+          <div class="sandbox-grid">
+            <div class="sandbox-board">
+              ${boardHTML}
+              ${actionHTML}
+              <div class="sandbox-controls">
+                <div class="row" style="flex-wrap:wrap">
+                  <button type="button" class="btn" ${aReason ? 'disabled' : ''} onclick="doAvoid()">${ICONS.skip} Avoid room <span class="keycap hide-mobile">A</span></button>
+                  ${aReason && game.status === 'playing' ? `<span class="text-muted" style="font-size:12px">${aReason}</span>` : ''}
+                </div>
+                <button type="button" class="btn btn-sm" onclick="resetSandbox()">${ICONS.rotate} New run <span class="keycap hide-mobile">R</span></button>
+              </div>
+            </div>
+            <aside class="sandbox-side">
+              <div>
+                <h3 class="side-block-title"><span>Equipped weapon</span><span class="mono text-muted" style="font-size:12px">${game.weapon ? (game.weapon.slain.length ? `Max < ${game.weapon.slain[game.weapon.slain.length - 1].value}` : 'Fresh') : 'None'}</span></h3>
+                <div class="weapon-tray ${game.weapon ? 'weapon-tray-active' : ''}">
+                  ${game.weapon
+                    ? `${cardHTML(game.weapon.card, { size: 'sm' })}<div class="stack-sm" style="gap:6px;flex:1;min-width:120px"><span style="font-size:13px;font-weight:500">${cardShort(game.weapon.card)} — blocks ${game.weapon.card.value}</span>${game.weapon.slain.length ? `<div class="slain-stack">${game.weapon.slain.map((m) => `<span class="slain-pill">${cardShort(m)}</span>`).join('')}</div>` : `<span class="text-muted" style="font-size:12px">No monsters slain yet</span>`}</div>`
+                    : `<span class="text-muted" style="font-size:13px">Pick a Diamond card to equip a weapon</span>`}
+                </div>
+              </div>
+              <div>
+                <h3 class="side-block-title"><span>Turn log</span><span class="mono text-muted" style="font-size:12px">${game.log.length}</span></h3>
+                <div class="log-list">${game.log.slice(0, 8).map((l) => `<div class="log-row"><span>${l.text}</span>${l.delta ? `<span class="mono ${l.tone === 'pos' ? 'text-pos' : l.tone === 'neg' ? 'text-neg' : 'text-muted'}">${l.delta}</span>` : ''}</div>`).join('')}</div>
+              </div>
+            </aside>
+          </div>
+        </div>`;
+    }
+
+    function renderScoundrel() {
+      const hero = [
+        { id: 'h-s10', suit: 'spades', value: 10 },
+        { id: 'h-d6', suit: 'diamonds', value: 6 },
+        { id: 'h-h5', suit: 'hearts', value: 5 },
+        { id: 'h-cq', suit: 'clubs', value: 12 }
+      ];
+      const suitRows = [
+        { suit: 'spades', label: 'Spades', red: false },
+        { suit: 'clubs', label: 'Clubs', red: false },
+        { suit: 'hearts', label: 'Hearts', red: true },
+        { suit: 'diamonds', label: 'Diamonds', red: true }
+      ].map((s) => `
+        <div class="deck-suit-row">
+          <div class="deck-suit-label">${suitSvg(s.suit, s.red ? 'text-neg' : '')}<span>${s.label}</span></div>
+          <div class="deck-chips">${Array.from({ length: 13 }, (_, i) => i + 2).map((v) => {
+            const rem = deckMode === 'dungeon' && s.red && v >= 11;
+            return `<span class="deck-chip ${s.red ? 'deck-chip-red' : ''} ${rem ? 'deck-chip-removed' : ''}">${rankLabel(v)}</span>`;
+          }).join('')}</div>
+        </div>`).join('');
+
+      const labLast = labSlain.length ? labSlain[labSlain.length - 1] : null;
+      const winScore = calcHp === 20 && calcLastPotion ? 20 + calcPotionVal : calcHp;
+      const dispScore = calcMode === 'win' ? winScore : -calcRemaining;
+
+      return `
+        <div class="enter">
+          <div style="margin-bottom:20px"><button type="button" class="btn btn-sm" onclick="go('/rules/')">${ICONS.arrowL} All rules</button></div>
+
+          <section class="hero-split">
+            <div>
+              <p class="mono text-muted" style="font-size:12px;margin:0 0 8px">Zach Gage &amp; Kurt Bieg, 2011 — solo card game</p>
+              <h1 class="page-title">Scoundrel</h1>
+              <p class="page-sub">A single-player dungeon crawl played with 44 cards from a standard deck. Clear every room before your health hits zero, using Diamonds to blunt monsters and Hearts to recover.</p>
+              <div class="hero-actions">
+                <button type="button" class="btn btn-primary btn-lg" onclick="jumpTo('sandbox')">${ICONS.play} Try live room</button>
+                <button type="button" class="btn btn-lg" onclick="jumpTo('setup')">Read setup</button>
+              </div>
+            </div>
+            <div class="hero-stage">
+              ${fanHTML(hero, true)}
+              <div class="hero-stats-row">
+                <div class="hero-stat"><span class="hero-stat-val">44</span><span class="hero-stat-label">Dungeon cards</span></div>
+                <div class="hero-stat"><span class="hero-stat-val">20</span><span class="hero-stat-label">Starting HP</span></div>
+                <div class="hero-stat"><span class="hero-stat-val">3 of 4</span><span class="hero-stat-label">Cards per room</span></div>
+              </div>
+            </div>
+          </section>
+
+          <nav class="jump-nav" aria-label="Rule sections">
+            <button type="button" class="jump-link" onclick="jumpTo('setup')">Setup</button>
+            <button type="button" class="jump-link" onclick="jumpTo('suits')">Card types</button>
+            <button type="button" class="jump-link" onclick="jumpTo('rooms')">Room loop</button>
+            <button type="button" class="jump-link" onclick="jumpTo('combat')">Weapons &amp; potions</button>
+            <button type="button" class="jump-link" onclick="jumpTo('sandbox')">Live sandbox</button>
+            <button type="button" class="jump-link" onclick="jumpTo('scoring')">Scoring</button>
+          </nav>
+
+          <section class="rule-section" id="setup">
+            <div class="section-head section-head-row">
+              <div>
+                <h2 class="section-title">1. Prepare the 44-card Dungeon</h2>
+                <p class="section-desc">Remove both Jokers, all red face cards (J, Q, K of Hearts and Diamonds), and both red Aces. Shuffle the remaining 44 cards face down and set your health to 20.</p>
+              </div>
+              <div class="segmented">
+                <button type="button" class="seg-btn ${deckMode === 'full' ? 'seg-btn-active' : ''}" onclick="deckMode='full';render()">52-card deck</button>
+                <button type="button" class="seg-btn ${deckMode === 'dungeon' ? 'seg-btn-active' : ''}" onclick="deckMode='dungeon';render()">44-card Dungeon</button>
+              </div>
+            </div>
+            <div class="deck-panel">
+              ${suitRows}
+              <div class="deck-summary-bar">
+                <div><span class="deck-summary-num">${deckMode === 'dungeon' ? 44 : 52}</span><span class="deck-summary-lbl">Cards in play</span></div>
+                <div><span class="deck-summary-num">26</span><span class="deck-summary-lbl">Monsters (black suits)</span></div>
+                <div><span class="deck-summary-num">${deckMode === 'dungeon' ? 9 : 13}</span><span class="deck-summary-lbl">Weapons (Diamonds)</span></div>
+                <div><span class="deck-summary-num">${deckMode === 'dungeon' ? 9 : 13}</span><span class="deck-summary-lbl">Potions (Hearts)</span></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="rule-section" id="suits">
+            <div class="section-head">
+              <h2 class="section-title">2. Card suits and values</h2>
+              <p class="section-desc">Number cards equal their face value. Only black suits keep face cards and Aces.</p>
+            </div>
+            <div class="suit-grid">
+              <div class="surface-card suit-card"><div class="suit-card-head"><h3 class="suit-card-title">Monsters</h3>${cardHTML({ id: 'd-s14', suit: 'spades', value: 14 }, { size: 'sm' })}</div><p class="suit-card-body">All Spades and Clubs are monsters. Fight them barehanded for full damage, or subtract your equipped weapon value.</p><div class="suit-card-meta">26 cards — values 2 to 14</div></div>
+              <div class="surface-card suit-card"><div class="suit-card-head"><h3 class="suit-card-title">Weapons</h3>${cardHTML({ id: 'd-d8', suit: 'diamonds', value: 8 }, { size: 'sm' })}</div><p class="suit-card-body">Diamonds equip immediately and replace any old weapon. You can only hold one weapon at a time.</p><div class="suit-card-meta">9 cards — values 2 to 10</div></div>
+              <div class="surface-card suit-card"><div class="suit-card-head"><h3 class="suit-card-title">Health potions</h3>${cardHTML({ id: 'd-h7', suit: 'hearts', value: 7 }, { size: 'sm' })}</div><p class="suit-card-body">Hearts restore health up to 20. Only one potion works per room — a second Heart resolved in the same room is discarded.</p><div class="suit-card-meta">9 cards — values 2 to 10</div></div>
+            </div>
+            <div class="value-strip">
+              <div class="value-cell"><span>Jack</span><span class="mono text-muted">11</span></div>
+              <div class="value-cell"><span>Queen</span><span class="mono text-muted">12</span></div>
+              <div class="value-cell"><span>King</span><span class="mono text-muted">13</span></div>
+              <div class="value-cell"><span>Ace</span><span class="mono text-muted">14</span></div>
+            </div>
+          </section>
+
+          <section class="rule-section" id="rooms">
+            <div class="section-head">
+              <h2 class="section-title">3. Navigating a room</h2>
+              <p class="section-desc">Every turn follows the same tight loop until the Dungeon deck is empty.</p>
+            </div>
+            <div class="suit-grid">
+              <div class="surface-card suit-card"><span class="mono text-accent" style="font-size:12px">Step 1</span><h3 class="suit-card-title">Reveal 4 cards</h3><p class="suit-card-body">Flip cards off the top of the Dungeon until 4 face-up cards sit in front of you. That row is the current room.</p></div>
+              <div class="surface-card suit-card"><span class="mono text-accent" style="font-size:12px">Step 2</span><h3 class="suit-card-title">Resolve 3, leave 1</h3><p class="suit-card-body">Interact with 3 cards in any order. The 4th stays on the table and anchors the next room when you draw 3 new cards.</p></div>
+              <div class="surface-card suit-card"><span class="mono text-accent" style="font-size:12px">Option</span><h3 class="suit-card-title">Avoid the room</h3><p class="suit-card-body">Before acting, scoop all 4 cards to the bottom of the Dungeon and deal 4 new ones. You cannot avoid two rooms in a row.</p></div>
+            </div>
+          </section>
+
+          <section class="rule-section" id="combat">
+            <div class="section-head">
+              <h2 class="section-title">4. Weapon degradation &amp; potion cap</h2>
+              <p class="section-desc">Once a weapon kills a monster, place it on the weapon. Each later monster fought with that weapon must be strictly lower in value than the last one slain.</p>
+            </div>
+            <div class="lab-grid">
+              <div class="surface-card lab-card">
+                <div class="row" style="justify-content:space-between"><h3 class="suit-card-title">Try a 5♦ blade</h3><button type="button" class="btn btn-sm" onclick="labSlain=[];render()">${ICONS.rotate} Reset</button></div>
+                <p class="section-desc">Click monsters in sequence. Notice how slaying 7♣ blocks both 7♠ (equal) and 10♠ (higher), while 4♣ still works.</p>
+                <div class="lab-monsters">${LAB_MONSTERS.map((m) => {
+                  const slain = labSlain.some((s) => s.id === m.id);
+                  const blocked = !slain && labLast && m.value >= labLast.value;
+                  return cardHTML(m, { interactive: !slain && !blocked, dim: slain || blocked, onClick: `clickLab('${m.id}')` });
+                }).join('')}</div>
+                <div class="score-result" style="align-items:center">
+                  <span style="font-size:13px;color:var(--text-secondary)">${labLast ? `Last slain: ${rankLabel(labLast.value)} — next must be under ${labLast.value}` : 'Fresh blade — can hit any monster (take max(0, monster − 5))'}</span>
+                  <span class="mono text-accent" style="font-size:13px">${labSlain.length} slain</span>
+                </div>
+              </div>
+              <div class="surface-card lab-card">
+                <h3 class="suit-card-title">Health potion rules</h3>
+                <div class="stack-sm" style="gap:12px">
+                  <div class="score-result" style="align-items:center"><div><div style="font-size:14px;font-weight:500">Cap at 20 HP</div><div class="text-muted" style="font-size:13px">At 16 HP, drinking 8♥ heals only +4.</div></div><span class="mono text-pos">16 → 20</span></div>
+                  <div class="score-result" style="align-items:center"><div><div style="font-size:14px;font-weight:500">One per room</div><div class="text-muted" style="font-size:13px">A second Heart in the same room is discarded.</div></div><span class="mono text-muted">+0 HP</span></div>
+                  <div class="score-result" style="align-items:center"><div><div style="font-size:14px;font-weight:500">Barehanded option</div><div class="text-muted" style="font-size:13px">You can always skip your weapon to preserve it for later.</div></div><span class="mono">Allowed</span></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="rule-section" id="sandbox">
+            <div class="section-head">
+              <h2 class="section-title">5. Live room sandbox</h2>
+              <p class="section-desc">Play through a real shuffled 44-card Dungeon to see rollover, weapon stacking, potion limits, and scoring in action.</p>
+            </div>
+            ${renderSandbox()}
+          </section>
+
+          <section class="rule-section" id="scoring">
+            <div class="section-head section-head-row">
+              <div>
+                <h2 class="section-title">6. End of game &amp; scoring</h2>
+                <p class="section-desc">All wins score positive (1 to 30). All losses score negative based on monsters left behind.</p>
+              </div>
+              <div class="segmented">
+                <button type="button" class="seg-btn ${calcMode === 'win' ? 'seg-btn-active' : ''}" onclick="calcMode='win';render()">Cleared Dungeon</button>
+                <button type="button" class="seg-btn ${calcMode === 'loss' ? 'seg-btn-active' : ''}" onclick="calcMode='loss';render()">HP hit 0</button>
+              </div>
+            </div>
+            <div class="surface-card lab-card" style="max-width:640px">
+              ${calcMode === 'win'
+                ? `<div class="stack-sm"><div class="row" style="justify-content:space-between"><label for="c-hp" style="font-size:14px">Remaining HP</label><span class="mono">${calcHp}</span></div><input id="c-hp" type="range" min="1" max="20" value="${calcHp}" class="range-input" oninput="calcHp=Number(this.value);render()"></div>
+                   <label class="row" style="font-size:14px;cursor:pointer"><input type="checkbox" ${calcLastPotion ? 'checked' : ''} ${calcHp < 20 ? 'disabled' : ''} onchange="calcLastPotion=this.checked;render()"><span>Last card was a Health Potion${calcHp < 20 ? ' (only applies at 20 HP)' : ''}</span></label>
+                   ${calcHp === 20 && calcLastPotion ? `<div class="stack-sm"><div class="row" style="justify-content:space-between"><label for="c-pot" style="font-size:14px">Final potion value</label><span class="mono">${calcPotionVal}</span></div><input id="c-pot" type="range" min="2" max="10" value="${calcPotionVal}" class="range-input" oninput="calcPotionVal=Number(this.value);render()"></div>` : ''}`
+                : `<div class="stack-sm"><div class="row" style="justify-content:space-between"><label for="c-rem" style="font-size:14px">Sum of monsters left in Dungeon &amp; room</label><span class="mono">${calcRemaining}</span></div><input id="c-rem" type="range" min="2" max="208" value="${calcRemaining}" class="range-input" oninput="calcRemaining=Number(this.value);render()"></div>`}
+              <div class="score-result">
+                <span style="font-size:14px;color:var(--text-secondary)">${calcMode === 'win' ? (calcHp === 20 && calcLastPotion ? `20 HP + final ${calcPotionVal}♥ bonus` : `Remaining HP (${calcHp})`) : `0 − ${calcRemaining} remaining monster value`}</span>
+                <span class="score-num ${calcMode === 'win' ? 'text-pos' : 'text-neg'}">${dispScore}</span>
+              </div>
+            </div>
+          </section>
+        </div>`;
+    }
+
+    function render() {
+      renderCrumbs();
+      updateThemeBtn();
+      const app = document.getElementById('app');
+      if (currentRoute === '/rules/') app.innerHTML = renderRulesIndex();
+      else if (currentRoute === '/rules/scoundrel') app.innerHTML = renderScoundrel();
+      else app.innerHTML = renderHome();
+    }
+
+    window.addEventListener('hashchange', () => {
+      const h = window.location.hash.replace(/^#/, '') || '/';
+      if (h === '/rules' || h === '/rules/') currentRoute = '/rules/';
+      else if (h === '/rules/scoundrel') currentRoute = '/rules/scoundrel';
+      else currentRoute = '/';
+      render();
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modalOpen) { closeModal(); return; }
+      if (currentRoute !== '/rules/scoundrel' || !game) return;
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+      const k = e.key.toLowerCase();
+      if (k === 'r') { resetSandbox(); return; }
+      if (game.status !== 'playing') return;
+      if (k === 'a' && !avoidReason()) { doAvoid(); return; }
+      if (['1', '2', '3', '4'].includes(k)) {
+        const c = game.room[Number(k) - 1];
+        if (!c) return;
+        clickRoomCard(c.id); return;
+      }
+      const sel = game.room.find((c) => c.id === selectedId);
+      if (sel && isMonster(sel)) {
+        if (k === 'w' && canUseWeaponOn(game.weapon, sel)) doResolve(sel.id, 'weapon');
+        else if (k === 'b') doResolve(sel.id, 'barehanded');
+      }
+    });
+
+    newGame();
+    const initHash = window.location.hash.replace(/^#/, '');
+    if (initHash === '/rules' || initHash === '/rules/') currentRoute = '/rules/';
+    else if (initHash === '/rules/scoundrel') currentRoute = '/rules/scoundrel';
+    render();
+  </script>
+</body>
+</html>
