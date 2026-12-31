@@ -8,7 +8,6 @@ export interface GameRuleEntry {
   deck: string
   duration: string
   status: 'live' | 'upcoming'
-  designers?: string
 }
 
 export const RULE_GAMES: GameRuleEntry[] = [
@@ -20,6 +19,5 @@ export const RULE_GAMES: GameRuleEntry[] = [
     deck: '44 cards',
     duration: '10–15 min',
     status: 'live',
-    designers: 'Zach Gage & Kurt Bieg, 2011',
   },
 ]

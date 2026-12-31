@@ -95,9 +95,9 @@
     button { font-family: inherit; color: inherit; cursor: pointer; }
     button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
-    .container { width: 100%; max-width: 1200px; margin: 0 auto; padding-inline: 16px; }
-    @media (min-width: 640px) { .container { padding-inline: 24px; } }
-    @media (min-width: 1024px) { .container { padding-inline: 32px; } }
+    .container { width: 100%; max-width: none; margin: 0 auto; padding-inline: 12px; }
+    @media (min-width: 640px) { .container { padding-inline: 16px; } }
+    @media (min-width: 1024px) { .container { padding-inline: 20px; } }
 
     .site-header { position: sticky; top: 0; z-index: 40; height: 60px; background: var(--header-bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--border-main); }
     .site-header-inner { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -134,7 +134,7 @@
     .surface-card { background: var(--card-main); border: 1px solid var(--border-main); border-radius: var(--r-card); box-shadow: var(--card-shadow); }
     .page-main { padding-top: 32px; padding-bottom: 64px; flex: 1; }
     @media (min-width: 640px) { .page-main { padding-top: 48px; padding-bottom: 80px; } }
-    .page-header-block { margin-bottom: 32px; max-width: 640px; }
+    .page-header-block { margin-bottom: 32px; }
     .page-title { margin: 0; font-size: 32px; font-weight: 500; line-height: 1.12; letter-spacing: -0.025em; }
     @media (min-width: 640px) { .page-title { font-size: 40px; } }
     .page-sub { margin: 12px 0 0; font-size: 15px; line-height: 1.55; color: var(--text-secondary); }
@@ -161,7 +161,7 @@
     .status-dot { width: 6px; height: 6px; border-radius: 999px; background: var(--accent); }
     .status-dot-muted { background: var(--text-muted); }
     .poster-title { margin: 0; font-size: 22px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.2; }
-    .poster-desc { margin: 0; font-size: 14px; color: var(--text-secondary); line-height: 1.5; max-width: 44ch; }
+    .poster-desc { margin: 0; font-size: 14px; color: var(--text-secondary); line-height: 1.5; max-width: none; }
     .poster-footer { margin-top: auto; padding-top: 12px; display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 500; color: var(--text-muted); }
     .poster-card-featured .poster-footer { color: var(--accent); }
 
@@ -221,7 +221,7 @@
     .section-head { display: flex; flex-direction: column; gap: 8px; margin-bottom: 24px; }
     @media (min-width: 768px) { .section-head-row { flex-direction: row; align-items: flex-end; justify-content: space-between; gap: 24px; } }
     .section-title { margin: 0; font-size: 24px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.2; }
-    .section-desc { margin: 0; font-size: 14px; color: var(--text-secondary); max-width: 58ch; }
+    .section-desc { margin: 0; font-size: 14px; color: var(--text-secondary); max-width: 80ch; }
 
     .segmented { display: inline-flex; padding: 4px; border-radius: 10px; background: var(--bg-muted); border: 1px solid var(--border-main); gap: 4px; width: fit-content; }
     .seg-btn { height: 32px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; font-size: 13px; font-weight: 500; color: var(--text-muted); white-space: nowrap; }
@@ -360,8 +360,7 @@
 
   <footer class="site-footer">
     <div class="container site-footer-inner">
-      <span>roro. Games — built with the financial-dashboard design system</span>
-      <span class="mono" style="font-size:12px">Scoundrel © Zach Gage &amp; Kurt Bieg</span>
+      <span>roro. Games</span>
     </div>
   </footer>
 
@@ -801,7 +800,7 @@
 
           <section class="hero-split">
             <div>
-              <p class="mono text-muted" style="font-size:12px;margin:0 0 8px">Zach Gage &amp; Kurt Bieg, 2011 — solo card game</p>
+              <p class="mono text-muted" style="font-size:12px;margin:0 0 8px">Solo card game</p>
               <h1 class="page-title">Scoundrel</h1>
               <p class="page-sub">A single-player dungeon crawl played with 44 cards from a standard deck. Clear every room before your health hits zero, using Diamonds to blunt monsters and Hearts to recover.</p>
               <div class="hero-actions">
@@ -929,7 +928,7 @@
                 <button type="button" class="seg-btn ${calcMode === 'loss' ? 'seg-btn-active' : ''}" onclick="calcMode='loss';render()">HP hit 0</button>
               </div>
             </div>
-            <div class="surface-card lab-card" style="max-width:640px">
+            <div class="surface-card lab-card">
               ${calcMode === 'win'
                 ? `<div class="stack-sm"><div class="row" style="justify-content:space-between"><label for="c-hp" style="font-size:14px">Remaining HP</label><span class="mono">${calcHp}</span></div><input id="c-hp" type="range" min="1" max="20" value="${calcHp}" class="range-input" oninput="calcHp=Number(this.value);render()"></div>
                    <label class="row" style="font-size:14px;cursor:pointer"><input type="checkbox" ${calcLastPotion ? 'checked' : ''} ${calcHp < 20 ? 'disabled' : ''} onchange="calcLastPotion=this.checked;render()"><span>Last card was a Health Potion${calcHp < 20 ? ' (only applies at 20 HP)' : ''}</span></label>

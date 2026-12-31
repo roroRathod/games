@@ -58,7 +58,7 @@ export function ScoundrelPage() {
       <section className="hero-split">
         <div>
           <p className="mono text-muted" style={{ fontSize: 12, margin: '0 0 8px' }}>
-            Zach Gage &amp; Kurt Bieg, 2011 — solo card game
+            Solo card game
           </p>
           <h1 className="page-title">Scoundrel</h1>
           <p className="page-sub">
@@ -441,7 +441,7 @@ export function ScoundrelPage() {
           </div>
         </div>
 
-        <div className="surface-card lab-card" style={{ maxWidth: 640 }}>
+        <div className="surface-card lab-card">
           {calcMode === 'win' ? (
             <>
               <div className="stack-sm">

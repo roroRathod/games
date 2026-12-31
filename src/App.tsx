@@ -9,10 +9,7 @@ function SiteFooter() {
   return (
     <footer className="site-footer">
       <div className="container site-footer-inner">
-        <span>roro. Games — built with the financial-dashboard design system</span>
-        <span className="mono" style={{ fontSize: 12 }}>
-          Scoundrel © Zach Gage &amp; Kurt Bieg
-        </span>
+        <span>roro. Games</span>
       </div>
     </footer>
   )
