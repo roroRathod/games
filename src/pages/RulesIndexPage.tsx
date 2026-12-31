@@ -1,5 +1,6 @@
-import { Link } from 'react-router-dom'
-import { ArrowLeftIcon, ArrowRightIcon, PlayIcon, ScoreIcon } from '../components/Icons'
+import { useEffect, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { ArrowLeftIcon, ArrowRightIcon, PlayIcon, ScoreIcon, XIcon } from '../components/Icons'
 import { CardData, PlayingCard } from '../components/PlayingCard'
 import { RULE_GAMES } from '../games/registry'
 
@@ -18,7 +19,25 @@ const CARD_FANS: Record<string, CardData[]> = {
   ],
 }
 
+interface FutureModal {
+  gameName: string
+  slug: string
+  feature: 'Play room' | 'Keep score'
+}
+
 export function RulesIndexPage() {
+  const navigate = useNavigate()
+  const [futureModal, setFutureModal] = useState<FutureModal | null>(null)
+
+  useEffect(() => {
+    if (!futureModal) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setFutureModal(null)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [futureModal])
+
   return (
     <main className="container page-main enter">
       <div style={{ marginBottom: 14 }}>
@@ -76,17 +95,49 @@ export function RulesIndexPage() {
                     Open rules
                     <ArrowRightIcon size={14} />
                   </Link>
-                  {game.hasSandbox && (
+                  {game.hasSandbox ? (
                     <Link to={`/rules/${game.slug}#sandbox`} className="btn btn-sm">
                       <PlayIcon size={14} />
                       Play room
                     </Link>
+                  ) : (
+                    <button
+                      type="button"
+                      className="btn btn-sm"
+                      style={{ color: 'var(--text-muted)', borderStyle: 'dashed' }}
+                      onClick={() =>
+                        setFutureModal({
+                          gameName: game.name,
+                          slug: game.slug,
+                          feature: 'Play room',
+                        })
+                      }
+                    >
+                      <PlayIcon size={14} />
+                      Play room
+                    </button>
                   )}
-                  {game.hasScorekeeper && (
+                  {game.hasScorekeeper ? (
                     <Link to={`/score/${game.slug}`} className="btn btn-sm">
                       <ScoreIcon size={14} />
                       Keep score
                     </Link>
+                  ) : (
+                    <button
+                      type="button"
+                      className="btn btn-sm"
+                      style={{ color: 'var(--text-muted)', borderStyle: 'dashed' }}
+                      onClick={() =>
+                        setFutureModal({
+                          gameName: game.name,
+                          slug: game.slug,
+                          feature: 'Keep score',
+                        })
+                      }
+                    >
+                      <ScoreIcon size={14} />
+                      Keep score
+                    </button>
                   )}
                 </div>
               </div>
@@ -94,6 +145,63 @@ export function RulesIndexPage() {
           )
         })}
       </section>
+
+      {futureModal && (
+        <div
+          className="modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="future-modal-title"
+          onClick={() => setFutureModal(null)}
+        >
+          <div className="modal-panel" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-head">
+              <div className="stack-sm" style={{ gap: 4 }}>
+                <span className="mono text-muted" style={{ fontSize: 12 }}>
+                  {futureModal.gameName} — {futureModal.feature}
+                </span>
+                <h2 className="modal-title" id="future-modal-title">
+                  Coming in a future build
+                </h2>
+              </div>
+              <button
+                type="button"
+                className="btn btn-icon btn-sm"
+                aria-label="Close"
+                onClick={() => setFutureModal(null)}
+              >
+                <XIcon size={15} />
+              </button>
+            </div>
+            <p className="modal-desc">
+              {futureModal.feature === 'Keep score'
+                ? `Real-time ${futureModal.gameName.toLowerCase()} scorekeeping and phone chip-wallet rooms will come in a future build.`
+                : `The playable ${futureModal.gameName.toLowerCase()} room will come in a future build. For now, you can explore the rules, round flow, and hand rankings.`}
+            </p>
+            <div className="row" style={{ justifyContent: 'flex-end', flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                className="btn"
+                onClick={() => setFutureModal(null)}
+              >
+                Close
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => {
+                  const target = futureModal.slug
+                  setFutureModal(null)
+                  navigate(`/rules/${target}`)
+                }}
+              >
+                Open {futureModal.gameName} rules
+                <ArrowRightIcon size={15} />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   )
 }

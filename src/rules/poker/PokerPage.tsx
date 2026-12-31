@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeftIcon } from '../../components/Icons'
+import { ArrowLeftIcon, PlayIcon, ScoreIcon, XIcon } from '../../components/Icons'
 import { CardData, PlayingCard } from '../../components/PlayingCard'
 
 type VariantId = 'holdem' | 'omaha' | 'draw' | 'stud'
@@ -475,6 +475,7 @@ function CardBack({ label }: { label?: string }) {
 export function PokerPage() {
   const [variantId, setVariantId] = useState<VariantId>('holdem')
   const [streetIdx, setStreetIdx] = useState(1) // Start on Flop for immediate clarity
+  const [futureFeature, setFutureFeature] = useState<'Play room' | 'Keep score' | null>(null)
 
   const variant = VARIANTS.find((v) => v.id === variantId) ?? VARIANTS[0]
   const safeStreetIdx = Math.min(streetIdx, variant.streets.length - 1)
@@ -525,9 +526,27 @@ export function PokerPage() {
             <a href="#rankings" className="btn btn-lg">
               Hand rankings
             </a>
+            <button
+              type="button"
+              className="btn btn-lg"
+              style={{ color: 'var(--text-muted)', borderStyle: 'dashed' }}
+              onClick={() => setFutureFeature('Play room')}
+            >
+              <PlayIcon size={15} />
+              Play room
+            </button>
+            <button
+              type="button"
+              className="btn btn-lg"
+              style={{ color: 'var(--text-muted)', borderStyle: 'dashed' }}
+              onClick={() => setFutureFeature('Keep score')}
+            >
+              <ScoreIcon size={15} />
+              Keep score
+            </button>
           </div>
           <p className="mono text-muted" style={{ fontSize: 12, margin: '14px 0 0' }}>
-            Real-time scorekeeping and wallet rooms will come in a later build.
+            Play room and real-time scorekeeping will come in a future build.
           </p>
         </div>
 
@@ -761,6 +780,51 @@ export function PokerPage() {
           </table>
         </div>
       </section>
+
+      {futureFeature && (
+        <div
+          className="modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="poker-future-title"
+          onClick={() => setFutureFeature(null)}
+        >
+          <div className="modal-panel" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-head">
+              <div className="stack-sm" style={{ gap: 4 }}>
+                <span className="mono text-muted" style={{ fontSize: 12 }}>
+                  Poker — {futureFeature}
+                </span>
+                <h2 className="modal-title" id="poker-future-title">
+                  Coming in a future build
+                </h2>
+              </div>
+              <button
+                type="button"
+                className="btn btn-icon btn-sm"
+                aria-label="Close"
+                onClick={() => setFutureFeature(null)}
+              >
+                <XIcon size={15} />
+              </button>
+            </div>
+            <p className="modal-desc">
+              {futureFeature === 'Keep score'
+                ? 'Real-time poker scorekeeping and phone chip-wallet rooms will come in a future build.'
+                : 'The playable poker room will come in a future build. For now, use the round flow and hand rankings above.'}
+            </p>
+            <div className="row" style={{ justifyContent: 'flex-end' }}>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => setFutureFeature(null)}
+              >
+                Got it
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   )
 }
