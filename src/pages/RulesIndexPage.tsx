@@ -13,7 +13,7 @@ const SCOUNDREL_FAN: CardData[] = [
 export function RulesIndexPage() {
   return (
     <main className="container page-main enter">
-      <div style={{ marginBottom: 20 }}>
+      <div style={{ marginBottom: 14 }}>
         <Link to="/" className="btn btn-sm">
           <ArrowLeftIcon size={14} />
           Games
