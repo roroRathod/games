@@ -2119,3 +2119,223 @@ input:focus-visible {
 .link-inline:hover {
   text-decoration: underline;
 }
+
+/* === Poker rules page === */
+
+.playing-card-back {
+  background-color: var(--bg-muted);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--paper-shadow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+}
+
+.playing-card-back-inner {
+  width: 100%;
+  height: 100%;
+  border-radius: 6px;
+  border: 1px dashed var(--border-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.poker-table-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 20px;
+  border-radius: var(--r-panel);
+  border: 1px solid var(--border-main);
+  background-color: var(--card-main);
+}
+
+@media (min-width: 640px) {
+  .poker-table-strip {
+    padding: 24px;
+  }
+}
+
+.poker-cards-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.poker-card-slot {
+  width: 68px;
+}
+
+@media (min-width: 640px) {
+  .poker-card-slot {
+    width: 82px;
+  }
+}
+
+.poker-board-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.poker-group-label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.poker-streets-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 900px) {
+  .poker-streets-layout {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: 20px;
+  }
+}
+
+.poker-step-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.poker-step-btn {
+  width: 100%;
+  text-align: left;
+  padding: 14px 16px;
+  border-radius: var(--r-card);
+  border: 1px solid var(--border-main);
+  background-color: var(--card-main);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  transition: border-color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease);
+}
+
+.poker-step-btn:hover {
+  border-color: var(--border-strong);
+  background-color: var(--card-hover);
+}
+
+.poker-step-btn-active {
+  border-color: var(--accent);
+  background-color: var(--accent-soft);
+}
+
+.poker-rank-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 960px) {
+  .poker-rank-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: 24px;
+    align-items: start;
+  }
+}
+
+.poker-rank-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.poker-rank-row {
+  width: 100%;
+  text-align: left;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border-main);
+  background-color: var(--card-main);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  transition: border-color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease);
+}
+
+.poker-rank-row:hover {
+  border-color: var(--border-strong);
+  background-color: var(--card-hover);
+}
+
+.poker-rank-row-active {
+  border-color: var(--accent);
+  background-color: var(--accent-soft);
+}
+
+.poker-hand-showcase {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+@media (min-width: 640px) {
+  .poker-hand-showcase {
+    padding: 24px;
+    position: sticky;
+    top: 68px;
+  }
+}
+
+.poker-hand-5 {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (min-width: 640px) {
+  .poker-hand-5 {
+    gap: 12px;
+  }
+}
+
+.actions-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+@media (min-width: 640px) {
+  .actions-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .actions-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.variant-row-btn {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  font-weight: 500;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.variant-row-btn:hover {
+  color: var(--accent);
+}
+
+.variant-tr-active {
+  background-color: var(--accent-soft);
+}

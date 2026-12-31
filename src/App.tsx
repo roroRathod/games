@@ -6,6 +6,7 @@ import { RulesIndexPage } from './pages/RulesIndexPage'
 import { ScoreIndexPage } from './pages/ScoreIndexPage'
 import { ScoundrelPage } from './rules/scoundrel/ScoundrelPage'
 import { ScoundrelScorePage } from './rules/scoundrel/ScoundrelScorePage'
+import { PokerPage } from './rules/poker/PokerPage'
 
 function SiteFooter() {
   return (
@@ -29,6 +30,7 @@ export function App() {
               <Route path="/rules" element={<RulesIndexPage />} />
               <Route path="/rules/" element={<RulesIndexPage />} />
               <Route path="/rules/scoundrel" element={<ScoundrelPage />} />
+              <Route path="/rules/poker" element={<PokerPage />} />
               <Route path="/score" element={<ScoreIndexPage />} />
               <Route path="/score/" element={<ScoreIndexPage />} />
               <Route path="/score/scoundrel" element={<ScoundrelScorePage />} />

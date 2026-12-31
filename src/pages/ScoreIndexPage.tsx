@@ -7,6 +7,7 @@ export function ScoreIndexPage() {
   const tracker = loadTracker()
   const history = loadHistory()
   const best = history.length ? Math.max(...history.map((r) => r.score)) : null
+  const scoreGames = RULE_GAMES.filter((g) => g.hasScorekeeper)
 
   return (
     <main className="container page-main enter">
@@ -26,7 +27,7 @@ export function ScoreIndexPage() {
       </div>
 
       <section className="poster-grid" aria-label="Scorekeepers">
-        {RULE_GAMES.map((game) => (
+        {scoreGames.map((game) => (
           <article key={game.slug} className="poster-card poster-card-featured">
             <Link to={`/score/${game.slug}`} className="poster-stage" aria-label={`Open ${game.name} scorekeeper`}>
               <div className="score-preview-mock">
@@ -80,10 +81,12 @@ export function ScoreIndexPage() {
                   <BookOpenIcon size={14} />
                   Rules
                 </Link>
-                <Link to={`/rules/${game.slug}#sandbox`} className="btn btn-sm">
-                  <PlayIcon size={14} />
-                  Play room
-                </Link>
+                {game.hasSandbox && (
+                  <Link to={`/rules/${game.slug}#sandbox`} className="btn btn-sm">
+                    <PlayIcon size={14} />
+                    Play room
+                  </Link>
+                )}
               </div>
             </div>
           </article>

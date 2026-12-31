@@ -25,6 +25,7 @@ export function HomePage() {
   }, [comingSoonOpen])
 
   const liveCount = RULE_GAMES.filter((g) => g.status === 'live').length
+  const trackerCount = RULE_GAMES.filter((g) => g.hasScorekeeper).length
 
   return (
     <main className="container page-main enter">
@@ -66,8 +67,8 @@ export function HomePage() {
             </div>
             <h2 className="poster-title">Rules</h2>
             <p className="poster-desc">
-              Step-by-step interactive guides with live deck prep, combat checks, and a
-              playable room sandbox.
+              Step-by-step interactive guides for Scoundrel and Poker (Texas Hold’em &amp;
+              variants).
             </p>
             <div className="poster-footer">
               <span>Browse rules</span>
@@ -101,7 +102,7 @@ export function HomePage() {
             <div className="poster-meta-row">
               <span className="poster-status">
                 <span className="status-dot" />
-                {liveCount} {liveCount === 1 ? 'tracker' : 'trackers'}
+                {trackerCount} {trackerCount === 1 ? 'tracker' : 'trackers'}
               </span>
               <ScoreIcon size={16} className="text-muted" />
             </div>

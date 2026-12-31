@@ -8,6 +8,8 @@ export interface GameRuleEntry {
   deck: string
   duration: string
   status: 'live' | 'upcoming'
+  hasScorekeeper?: boolean
+  hasSandbox?: boolean
 }
 
 export const RULE_GAMES: GameRuleEntry[] = [
@@ -19,5 +21,18 @@ export const RULE_GAMES: GameRuleEntry[] = [
     deck: '44 cards',
     duration: '10–15 min',
     status: 'live',
+    hasScorekeeper: true,
+    hasSandbox: true,
+  },
+  {
+    slug: 'poker',
+    name: 'Poker',
+    subtitle: 'Texas Hold’em rules with toggles for Omaha, Five-Card Draw, and Seven-Card Stud',
+    players: '2–9 players',
+    deck: '52 cards',
+    duration: '15–60 min',
+    status: 'live',
+    hasScorekeeper: false,
+    hasSandbox: false,
   },
 ]
