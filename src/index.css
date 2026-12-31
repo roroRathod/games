@@ -2148,6 +2148,8 @@ input:focus-visible {
 .poker-table-strip {
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
   gap: 20px;
   padding: 20px;
   border-radius: var(--r-panel);
@@ -2200,16 +2202,19 @@ input:focus-visible {
   .poker-streets-layout {
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
     gap: 20px;
+    align-items: stretch;
   }
 }
 
 .poker-step-list {
   display: flex;
   flex-direction: column;
+  height: 100%;
   gap: 8px;
 }
 
 .poker-step-btn {
+  flex: 1;
   width: 100%;
   text-align: left;
   padding: 14px 16px;
@@ -2217,7 +2222,7 @@ input:focus-visible {
   border: 1px solid var(--border-main);
   background-color: var(--card-main);
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
   transition: border-color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease);
@@ -2338,4 +2343,105 @@ input:focus-visible {
 
 .variant-tr-active {
   background-color: var(--accent-soft);
+}
+
+/* === Unified wide Poker rankings card === */
+
+.poker-ranks-card {
+  overflow: hidden;
+  padding: 0;
+}
+
+.poker-rank-item {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border-main);
+}
+
+.poker-rank-item:last-child {
+  border-bottom: 0;
+}
+
+@media (min-width: 768px) {
+  .poker-rank-item {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 12px 20px;
+  }
+}
+
+.poker-rank-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+
+.poker-rank-num {
+  font-size: 13px;
+  font-weight: 500;
+  width: 28px;
+  flex-shrink: 0;
+  padding-top: 2px;
+}
+
+.poker-rank-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.poker-rank-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 12px;
+}
+
+.poker-rank-name {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.poker-rank-summary {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.poker-rank-tie {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.poker-rank-cards {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+  flex-shrink: 0;
+}
+
+@media (min-width: 768px) {
+  .poker-rank-cards {
+    display: flex;
+    width: auto;
+    gap: 6px;
+  }
+}
+
+.poker-mini-card {
+  width: 100%;
+}
+
+@media (min-width: 768px) {
+  .poker-mini-card {
+    width: 48px;
+  }
 }

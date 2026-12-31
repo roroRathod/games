@@ -475,12 +475,10 @@ function CardBack({ label }: { label?: string }) {
 export function PokerPage() {
   const [variantId, setVariantId] = useState<VariantId>('holdem')
   const [streetIdx, setStreetIdx] = useState(1) // Start on Flop for immediate clarity
-  const [selectedRank, setSelectedRank] = useState(1)
 
   const variant = VARIANTS.find((v) => v.id === variantId) ?? VARIANTS[0]
   const safeStreetIdx = Math.min(streetIdx, variant.streets.length - 1)
   const street = variant.streets[safeStreetIdx]
-  const activeHand = HAND_RANKINGS.find((h) => h.rank === selectedRank) ?? HAND_RANKINGS[0]
 
   const switchVariant = (id: VariantId) => {
     setVariantId(id)
@@ -667,63 +665,31 @@ export function PokerPage() {
         <div className="section-head">
           <h2 className="section-title">2. Standard hand rankings</h2>
           <p className="section-desc">
-            Shared across Texas Hold’em, Omaha, Five-Card Draw, and Seven-Card Stud. Click
-            any hand to inspect an example and tie-breaker rule.
+            Strongest to weakest, shared across Texas Hold’em, Omaha, Five-Card Draw, and
+            Seven-Card Stud.
           </p>
         </div>
 
-        <div className="poker-rank-grid">
-          <div className="poker-rank-list">
-            {HAND_RANKINGS.map((hand) => (
-              <button
-                key={hand.rank}
-                type="button"
-                className={`poker-rank-row ${
-                  hand.rank === selectedRank ? 'poker-rank-row-active' : ''
-                }`}
-                onClick={() => setSelectedRank(hand.rank)}
-              >
-                <div className="row" style={{ gap: 12 }}>
-                  <span className="mono text-muted" style={{ fontSize: 12, width: 20 }}>
-                    #{hand.rank}
-                  </span>
-                  <div className="stack-sm" style={{ gap: 1 }}>
-                    <span style={{ fontSize: 14, fontWeight: 500 }}>{hand.name}</span>
-                    <span className="text-muted" style={{ fontSize: 12 }}>
-                      {hand.summary}
-                    </span>
+        <div className="surface-card poker-ranks-card">
+          {HAND_RANKINGS.map((hand) => (
+            <div className="poker-rank-item" key={hand.rank}>
+              <div className="poker-rank-info">
+                <span className="mono text-accent poker-rank-num">#{hand.rank}</span>
+                <div className="poker-rank-text">
+                  <div className="poker-rank-title-row">
+                    <span className="poker-rank-name">{hand.name}</span>
+                    <span className="poker-rank-summary">{hand.summary}</span>
                   </div>
+                  <span className="poker-rank-tie">{hand.tiebreaker}</span>
                 </div>
-                <span className="mono text-muted" style={{ fontSize: 11 }}>
-                  View
-                </span>
-              </button>
-            ))}
-          </div>
-
-          <div className="surface-card poker-hand-showcase">
-            <div className="row" style={{ justifyContent: 'space-between' }}>
-              <div>
-                <span className="mono text-accent" style={{ fontSize: 12 }}>
-                  Rank #{activeHand.rank} of 10
-                </span>
-                <h3 className="section-title" style={{ marginTop: 4 }}>
-                  {activeHand.name}
-                </h3>
+              </div>
+              <div className="poker-rank-cards" aria-label={`Example ${hand.name}`}>
+                {hand.cards.map((c) => (
+                  <PlayingCard key={c.id} card={c} size="sm" className="poker-mini-card" />
+                ))}
               </div>
             </div>
-            <p className="section-desc">{activeHand.summary}</p>
-            <div className="poker-hand-5">
-              {activeHand.cards.map((c) => (
-                <PlayingCard key={c.id} card={c} />
-              ))}
-            </div>
-            <div className="score-result" style={{ alignItems: 'center' }}>
-              <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
-                <strong>Tie-breaker:</strong> {activeHand.tiebreaker}
-              </span>
-            </div>
-          </div>
+          ))}
         </div>
       </section>
 
