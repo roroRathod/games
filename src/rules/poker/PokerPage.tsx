@@ -528,6 +528,9 @@ export function PokerPage() {
               Hand rankings
             </a>
           </div>
+          <p className="mono text-muted" style={{ fontSize: 12, margin: '14px 0 0' }}>
+            Real-time scorekeeping and wallet rooms will come in a later build.
+          </p>
         </div>
 
         <div className="hero-stage">

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ArrowLeftIcon, ArrowRightIcon, BookOpenIcon, PlayIcon, PlusIcon } from '../components/Icons'
+import { ArrowLeftIcon, ArrowRightIcon, BookOpenIcon, PlayIcon } from '../components/Icons'
 import { RULE_GAMES } from '../games/registry'
 import { loadHistory, loadTracker } from '../rules/scoundrel/scoreStore'
 
@@ -92,40 +92,44 @@ export function ScoreIndexPage() {
           </article>
         ))}
 
-        <div
-          className="poster-card poster-card-muted"
-          style={{ cursor: 'default' }}
-          aria-label="More scorekeepers coming soon"
-        >
+        <article className="poster-card poster-card-muted" aria-label="Poker scorekeeping coming in a later build">
           <div className="poster-stage" aria-hidden="true">
-            <div
-              style={{
-                width: 56,
-                height: 56,
-                borderRadius: 12,
-                border: '1px dashed var(--border-strong)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: 'var(--text-muted)',
-              }}
-            >
-              <PlusIcon size={20} />
+            <div className="score-preview-mock" style={{ opacity: 0.72 }}>
+              <div className="score-preview-row">
+                <span className="mono text-muted" style={{ fontSize: 11 }}>
+                  Table pot
+                </span>
+                <span className="mono" style={{ fontSize: 20, fontWeight: 500 }}>
+                  —
+                </span>
+              </div>
+              <div className="score-preview-meta">
+                <span className="status-chip">Chip wallet</span>
+                <span className="mono text-muted" style={{ fontSize: 11 }}>
+                  Later build
+                </span>
+              </div>
             </div>
           </div>
           <div className="poster-body">
             <div className="poster-meta-row">
               <span className="poster-status">
                 <span className="status-dot status-dot-muted" />
-                Upcoming
+                Coming in a later build
               </span>
             </div>
-            <h2 className="poster-title">More trackers soon</h2>
+            <h2 className="poster-title">Poker</h2>
             <p className="poster-desc">
-              New game scorekeepers will appear here alongside Scoundrel.
+              Real-time scorekeeping and phone-wallet rooms are planned for a later build.
             </p>
+            <div className="poster-actions-row">
+              <Link to="/rules/poker" className="btn btn-sm">
+                <BookOpenIcon size={14} />
+                Open rules
+              </Link>
+            </div>
           </div>
-        </div>
+        </article>
       </section>
     </main>
   )
