@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { PlayingCard } from '../../components/PlayingCard'
-import { RotateIcon, SkipIcon, ShieldIcon } from '../../components/Icons'
+import { RotateIcon, ScoreIcon, ShieldIcon, SkipIcon } from '../../components/Icons'
 import {
   GameState,
   avoidRoom,
@@ -12,10 +13,12 @@ import {
   resolveCard,
   weaponBlockReason,
 } from './engine'
+import { appendScoreRun } from './scoreStore'
 
 export function ScoundrelSandbox() {
   const [game, setGame] = useState<GameState>(() => createInitialState())
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [savedRun, setSavedRun] = useState(false)
 
   const selectedCard = game.room.find((c) => c.id === selectedId) ?? null
   const avoidReason = getAvoidBlockReason(game)
@@ -26,7 +29,19 @@ export function ScoundrelSandbox() {
   const reset = useCallback(() => {
     setGame(createInitialState())
     setSelectedId(null)
+    setSavedRun(false)
   }, [])
+
+  const handleSaveScore = useCallback(() => {
+    if (game.status === 'playing' || savedRun) return
+    appendScoreRun({
+      outcome: game.status === 'won' ? 'win' : 'loss',
+      score: game.score,
+      rooms: game.roomNumber,
+      source: 'sandbox',
+    })
+    setSavedRun(true)
+  }, [game.status, game.score, game.roomNumber, savedRun])
 
   const handleAvoid = useCallback(() => {
     setGame((prev) => avoidRoom(prev))
@@ -163,7 +178,7 @@ export function ScoundrelSandbox() {
                     : `Remaining monster total: ${game.remainingMonsterSum} across deck and room`}
                 </span>
               </div>
-              <div className="row" style={{ gap: 16 }}>
+              <div className="row" style={{ gap: 10, flexWrap: 'wrap' }}>
                 <span
                   className={`score-num ${
                     game.status === 'won' ? 'text-pos' : 'text-neg'
@@ -171,6 +186,18 @@ export function ScoundrelSandbox() {
                 >
                   {game.score}
                 </span>
+                <button
+                  type="button"
+                  className="btn"
+                  disabled={savedRun}
+                  onClick={handleSaveScore}
+                >
+                  <ScoreIcon size={15} />
+                  {savedRun ? 'Saved' : 'Save score'}
+                </button>
+                <Link to="/score/scoundrel" className="btn">
+                  History
+                </Link>
                 <button type="button" className="btn btn-primary" onClick={reset}>
                   <RotateIcon size={15} />
                   New run
@@ -243,18 +270,16 @@ export function ScoundrelSandbox() {
                   </div>
                 </>
               ) : (
-                <>
-                  <div className="action-bar-text">
-                    <span className="action-bar-title">
-                      {game.deck.length > 0
-                        ? `Resolve ${cardsLeftToPick} more ${cardsLeftToPick === 1 ? 'card' : 'cards'} in Room ${game.roomNumber}`
-                        : `Final room — clear ${cardsLeftToPick} remaining ${cardsLeftToPick === 1 ? 'card' : 'cards'}`}
-                    </span>
-                    <span className="action-bar-sub">
-                      Click a potion to heal, a diamond to equip, or a black card to choose how to fight
-                    </span>
-                  </div>
-                </>
+                <div className="action-bar-text">
+                  <span className="action-bar-title">
+                    {game.deck.length > 0
+                      ? `Resolve ${cardsLeftToPick} more ${cardsLeftToPick === 1 ? 'card' : 'cards'} in Room ${game.roomNumber}`
+                      : `Final room — clear ${cardsLeftToPick} remaining ${cardsLeftToPick === 1 ? 'card' : 'cards'}`}
+                  </span>
+                  <span className="action-bar-sub">
+                    Click a potion to heal, a diamond to equip, or a black card to choose how to fight
+                  </span>
+                </div>
               )}
             </div>
           )}
@@ -279,11 +304,17 @@ export function ScoundrelSandbox() {
                 </span>
               )}
             </div>
-            <button type="button" className="btn btn-sm" onClick={reset}>
-              <RotateIcon size={14} />
-              New run
-              <span className="keycap hide-mobile">R</span>
-            </button>
+            <div className="row" style={{ flexWrap: 'wrap' }}>
+              <Link to="/score/scoundrel" className="btn btn-sm">
+                <ScoreIcon size={14} />
+                Keep score
+              </Link>
+              <button type="button" className="btn btn-sm" onClick={reset}>
+                <RotateIcon size={14} />
+                New run
+                <span className="keycap hide-mobile">R</span>
+              </button>
+            </div>
           </div>
         </div>
 

@@ -1,5 +1,5 @@
-import { useNavigate, Link } from 'react-router-dom'
-import { ArrowLeftIcon, ArrowRightIcon, PlusIcon } from '../components/Icons'
+import { Link } from 'react-router-dom'
+import { ArrowLeftIcon, ArrowRightIcon, PlayIcon, PlusIcon, ScoreIcon } from '../components/Icons'
 import { CardData, PlayingCard } from '../components/PlayingCard'
 import { RULE_GAMES } from '../games/registry'
 
@@ -11,8 +11,6 @@ const SCOUNDREL_FAN: CardData[] = [
 ]
 
 export function RulesIndexPage() {
-  const navigate = useNavigate()
-
   return (
     <main className="container page-main enter">
       <div style={{ marginBottom: 20 }}>
@@ -25,20 +23,15 @@ export function RulesIndexPage() {
       <div className="page-header-block">
         <h1 className="page-title">Rules</h1>
         <p className="page-sub">
-          Pick a game below to open its interactive rulebook. Every new game added to the
-          registry appears here automatically.
+          Pick a game below to open its interactive rulebook, jump into the live room, or
+          switch to its scorekeeper.
         </p>
       </div>
 
       <section className="poster-grid" aria-label="Game rulebooks">
         {RULE_GAMES.map((game) => (
-          <button
-            key={game.slug}
-            type="button"
-            className="poster-card poster-card-featured"
-            onClick={() => navigate(`/rules/${game.slug}`)}
-          >
-            <div className="poster-stage" aria-hidden="true">
+          <article key={game.slug} className="poster-card poster-card-featured">
+            <Link to={`/rules/${game.slug}`} className="poster-stage" aria-label={`Open ${game.name} rules`}>
               <div className="card-fan">
                 {SCOUNDREL_FAN.map((card, i) => (
                   <div
@@ -50,7 +43,7 @@ export function RulesIndexPage() {
                   </div>
                 ))}
               </div>
-            </div>
+            </Link>
             <div className="poster-body">
               <div className="poster-meta-row">
                 <span className="poster-status">
@@ -61,14 +54,26 @@ export function RulesIndexPage() {
                   {game.duration}
                 </span>
               </div>
-              <h2 className="poster-title">{game.name}</h2>
+              <Link to={`/rules/${game.slug}`}>
+                <h2 className="poster-title">{game.name}</h2>
+              </Link>
               <p className="poster-desc">{game.subtitle}</p>
-              <div className="poster-footer">
-                <span>Open rulebook</span>
-                <ArrowRightIcon size={16} />
+              <div className="poster-actions-row">
+                <Link to={`/rules/${game.slug}`} className="btn btn-primary btn-sm">
+                  Open rules
+                  <ArrowRightIcon size={14} />
+                </Link>
+                <Link to={`/rules/${game.slug}#sandbox`} className="btn btn-sm">
+                  <PlayIcon size={14} />
+                  Play room
+                </Link>
+                <Link to={`/score/${game.slug}`} className="btn btn-sm">
+                  <ScoreIcon size={14} />
+                  Keep score
+                </Link>
               </div>
             </div>
-          </button>
+          </article>
         ))}
 
         {/* Placeholder slot for future games */}

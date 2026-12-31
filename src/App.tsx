@@ -3,7 +3,9 @@ import { ThemeProvider } from './context/ThemeContext'
 import { SiteHeader } from './components/SiteHeader'
 import { HomePage } from './pages/HomePage'
 import { RulesIndexPage } from './pages/RulesIndexPage'
+import { ScoreIndexPage } from './pages/ScoreIndexPage'
 import { ScoundrelPage } from './rules/scoundrel/ScoundrelPage'
+import { ScoundrelScorePage } from './rules/scoundrel/ScoundrelScorePage'
 
 function SiteFooter() {
   return (
@@ -27,6 +29,9 @@ export function App() {
               <Route path="/rules" element={<RulesIndexPage />} />
               <Route path="/rules/" element={<RulesIndexPage />} />
               <Route path="/rules/scoundrel" element={<ScoundrelPage />} />
+              <Route path="/score" element={<ScoreIndexPage />} />
+              <Route path="/score/" element={<ScoreIndexPage />} />
+              <Route path="/score/scoundrel" element={<ScoundrelScorePage />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </div>

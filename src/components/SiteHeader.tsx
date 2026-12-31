@@ -9,7 +9,9 @@ export function SiteHeader() {
   const { pathname } = useLocation()
 
   const isRulesIndex = pathname === '/rules' || pathname === '/rules/'
-  const matchedGame = RULE_GAMES.find((g) => pathname.startsWith(`/rules/${g.slug}`))
+  const isScoreIndex = pathname === '/score' || pathname === '/score/'
+  const ruleGame = RULE_GAMES.find((g) => pathname.startsWith(`/rules/${g.slug}`))
+  const scoreGame = RULE_GAMES.find((g) => pathname.startsWith(`/score/${g.slug}`))
 
   return (
     <header className="site-header">
@@ -25,7 +27,7 @@ export function SiteHeader() {
             ) : (
               <Link to="/">Games</Link>
             )}
-            {(isRulesIndex || matchedGame) && (
+            {(isRulesIndex || ruleGame) && (
               <>
                 <span className="crumbs-sep">/</span>
                 {isRulesIndex ? (
@@ -35,16 +37,46 @@ export function SiteHeader() {
                 )}
               </>
             )}
-            {matchedGame && (
+            {(isScoreIndex || scoreGame) && (
               <>
                 <span className="crumbs-sep">/</span>
-                <span className="crumbs-current">{matchedGame.name}</span>
+                {isScoreIndex ? (
+                  <span className="crumbs-current">Score</span>
+                ) : (
+                  <Link to="/score/">Score</Link>
+                )}
+              </>
+            )}
+            {(ruleGame || scoreGame) && (
+              <>
+                <span className="crumbs-sep">/</span>
+                <span className="crumbs-current">
+                  {(ruleGame || scoreGame)?.name}
+                </span>
               </>
             )}
           </nav>
         </div>
 
         <div className="header-right">
+          <nav className="header-nav hide-mobile" aria-label="Primary">
+            <Link
+              to="/rules/"
+              className={`header-nav-link ${
+                isRulesIndex || ruleGame ? 'header-nav-link-active' : ''
+              }`}
+            >
+              Rules
+            </Link>
+            <Link
+              to="/score/"
+              className={`header-nav-link ${
+                isScoreIndex || scoreGame ? 'header-nav-link-active' : ''
+              }`}
+            >
+              Score
+            </Link>
+          </nav>
           <button
             type="button"
             className="btn btn-icon"

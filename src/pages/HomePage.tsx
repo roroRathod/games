@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ArrowRightIcon, BookOpenIcon, PlayIcon, XIcon } from '../components/Icons'
+import { ArrowRightIcon, BookOpenIcon, PlayIcon, ScoreIcon, XIcon } from '../components/Icons'
 import { CardData, PlayingCard } from '../components/PlayingCard'
 import { RULE_GAMES } from '../games/registry'
 
@@ -31,12 +31,12 @@ export function HomePage() {
       <div className="page-header-block">
         <h1 className="page-title">Games</h1>
         <p className="page-sub">
-          Interactive rulebooks and browser card games designed for a standard 52-card
-          deck. Open a rulebook to learn by playing hands.
+          Interactive rulebooks, tabletop scorekeepers, and card games for a standard
+          52-card deck.
         </p>
       </div>
 
-      <section className="poster-grid" aria-label="Sections">
+      <section className="poster-grid poster-grid-3" aria-label="Sections">
         {/* Card 1: Rules */}
         <button
           type="button"
@@ -66,8 +66,8 @@ export function HomePage() {
             </div>
             <h2 className="poster-title">Rules</h2>
             <p className="poster-desc">
-              Step-by-step interactive guides with live deck prep, combat checks, and
-              playable sample rooms.
+              Step-by-step interactive guides with live deck prep, combat checks, and a
+              playable room sandbox.
             </p>
             <div className="poster-footer">
               <span>Browse rules</span>
@@ -76,7 +76,48 @@ export function HomePage() {
           </div>
         </button>
 
-        {/* Card 2: Game (coming soon) */}
+        {/* Card 2: Scorekeeping */}
+        <button
+          type="button"
+          className="poster-card poster-card-featured"
+          onClick={() => navigate('/score/')}
+        >
+          <div className="poster-stage" aria-hidden="true">
+            <div className="score-preview-mock">
+              <div className="score-preview-row">
+                <span className="mono text-muted" style={{ fontSize: 11 }}>HP</span>
+                <span className="mono" style={{ fontSize: 22, fontWeight: 500 }}>16 / 20</span>
+              </div>
+              <div className="hp-track" style={{ height: 6 }}>
+                <div className="hp-fill" style={{ transform: 'scaleX(0.8)' }} />
+              </div>
+              <div className="score-preview-meta">
+                <span className="status-chip status-chip-pos">Potion ready</span>
+                <span className="mono text-muted" style={{ fontSize: 11 }}>Room 4 · 6♦</span>
+              </div>
+            </div>
+          </div>
+          <div className="poster-body">
+            <div className="poster-meta-row">
+              <span className="poster-status">
+                <span className="status-dot" />
+                {liveCount} {liveCount === 1 ? 'tracker' : 'trackers'}
+              </span>
+              <ScoreIcon size={16} className="text-muted" />
+            </div>
+            <h2 className="poster-title">Score</h2>
+            <p className="poster-desc">
+              Keep health, weapons, rooms, and saved run history while playing with a
+              physical deck of cards.
+            </p>
+            <div className="poster-footer">
+              <span>Open scorekeepers</span>
+              <ArrowRightIcon size={16} />
+            </div>
+          </div>
+        </button>
+
+        {/* Card 3: Game (coming soon) */}
         <button
           type="button"
           className="poster-card poster-card-muted"
@@ -152,27 +193,30 @@ export function HomePage() {
               </button>
             </div>
             <p className="modal-desc">
-              Dedicated full-screen games are queued up next. In the meantime, you can
-              already play through a live shuffled 44-card room inside the Scoundrel
-              rulebook.
+              Dedicated full-screen games are queued up next. You can already play a
+              shuffled 44-card room inside Scoundrel rules or track a physical game in
+              the scorekeeper.
             </p>
             <div className="row" style={{ justifyContent: 'flex-end', flexWrap: 'wrap' }}>
               <button
                 type="button"
                 className="btn"
-                onClick={() => setComingSoonOpen(false)}
+                onClick={() => {
+                  setComingSoonOpen(false)
+                  navigate('/score/scoundrel')
+                }}
               >
-                Close
+                Keep score
               </button>
               <button
                 type="button"
                 className="btn btn-primary"
                 onClick={() => {
                   setComingSoonOpen(false)
-                  navigate('/rules/scoundrel')
+                  navigate('/rules/scoundrel#sandbox')
                 }}
               >
-                Open Scoundrel rules
+                Play room sandbox
                 <ArrowRightIcon size={15} />
               </button>
             </div>

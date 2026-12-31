@@ -1,6 +1,7 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
-import { ArrowLeftIcon, PlayIcon, RotateIcon, SuitIcon } from '../../components/Icons'
+import { useEffect, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+import { ArrowLeftIcon, PlayIcon, RotateIcon, ScoreIcon, SuitIcon } from '../../components/Icons'
+import { GameModeTabs } from '../../components/GameModeTabs'
 import { CardData, PlayingCard, Suit, rankLabel } from '../../components/PlayingCard'
 import { ScoundrelSandbox } from './ScoundrelSandbox'
 
@@ -26,6 +27,7 @@ const LAB_MONSTERS: CardData[] = [
 ]
 
 export function ScoundrelPage() {
+  const { hash } = useLocation()
   const [deckMode, setDeckMode] = useState<'dungeon' | 'full'>('dungeon')
   const [labSlain, setLabSlain] = useState<CardData[]>([])
   const [calcMode, setCalcMode] = useState<'win' | 'loss'>('win')
@@ -33,6 +35,18 @@ export function ScoundrelPage() {
   const [calcLastPotion, setCalcLastPotion] = useState(false)
   const [calcPotionVal, setCalcPotionVal] = useState(8)
   const [calcRemaining, setCalcRemaining] = useState(32)
+
+  useEffect(() => {
+    if (hash === '#sandbox') {
+      requestAnimationFrame(() => {
+        document.getElementById('sandbox')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      })
+    }
+  }, [hash])
+
+  const scrollToId = (id: string) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
 
   const labLast = labSlain.length > 0 ? labSlain[labSlain.length - 1] : null
 
@@ -47,11 +61,16 @@ export function ScoundrelPage() {
 
   return (
     <main className="container page-main enter">
-      <div style={{ marginBottom: 20 }}>
+      <div className="page-top-row">
         <Link to="/rules/" className="btn btn-sm">
           <ArrowLeftIcon size={14} />
           All rules
         </Link>
+        <GameModeTabs
+          slug="scoundrel"
+          active={hash === '#sandbox' ? 'play' : 'rules'}
+          onPlayClick={() => scrollToId('sandbox')}
+        />
       </div>
 
       {/* Hero split */}
@@ -67,13 +86,18 @@ export function ScoundrelPage() {
             monsters and Hearts to recover.
           </p>
           <div className="hero-actions">
-            <a href="#sandbox" className="btn btn-primary btn-lg">
+            <button
+              type="button"
+              className="btn btn-primary btn-lg"
+              onClick={() => scrollToId('sandbox')}
+            >
               <PlayIcon size={15} />
               Try live room
-            </a>
-            <a href="#setup" className="btn btn-lg">
-              Read setup
-            </a>
+            </button>
+            <Link to="/score/scoundrel" className="btn btn-lg">
+              <ScoreIcon size={15} />
+              Keep score
+            </Link>
           </div>
         </div>
 
@@ -114,6 +138,7 @@ export function ScoundrelPage() {
         <a className="jump-link" href="#combat">Weapons &amp; potions</a>
         <a className="jump-link" href="#sandbox">Live sandbox</a>
         <a className="jump-link" href="#scoring">Scoring</a>
+        <Link className="jump-link" to="/score/scoundrel">Scorekeeper</Link>
       </nav>
 
       {/* Setup: 52 -> 44 */}
@@ -403,12 +428,18 @@ export function ScoundrelPage() {
 
       {/* Live playable sandbox */}
       <section className="rule-section" id="sandbox">
-        <div className="section-head">
-          <h2 className="section-title">5. Live room sandbox</h2>
-          <p className="section-desc">
-            Play through a real shuffled 44-card Dungeon to see rollover, weapon stacking,
-            potion limits, and scoring in action.
-          </p>
+        <div className="section-head section-head-row">
+          <div>
+            <h2 className="section-title">5. Live room sandbox</h2>
+            <p className="section-desc">
+              Play through a real shuffled 44-card Dungeon to see rollover, weapon stacking,
+              potion limits, and scoring in action.
+            </p>
+          </div>
+          <Link to="/score/scoundrel" className="btn btn-sm">
+            <ScoreIcon size={14} />
+            Open scorekeeper
+          </Link>
         </div>
         <ScoundrelSandbox />
       </section>
@@ -526,6 +557,13 @@ export function ScoundrelPage() {
             <span className={`score-num ${calcMode === 'win' ? 'text-pos' : 'text-neg'}`}>
               {displayScore}
             </span>
+          </div>
+
+          <div className="row" style={{ justifyContent: 'flex-end' }}>
+            <Link to="/score/scoundrel" className="btn btn-primary">
+              <ScoreIcon size={15} />
+              Track a real game in Scorekeeper
+            </Link>
           </div>
         </div>
       </section>
